@@ -72,6 +72,7 @@ dl.kv dd { margin: 0; font-family: var(--f-num); text-align: right; font-variant
 .formula { padding: 10px 18px 14px; font-family: var(--f-num); font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); overflow-x: auto; }
 .warn { padding: 10px 18px; font-weight: 600; color: var(--red); border-top: 1px solid var(--line); }
 .msg { padding: 12px 18px; color: var(--red); font-weight: 600; }
+@media (min-width: 821px) { .result.sticky { position: sticky; top: 12px; } }
 .alsoref { font-size: 14px; display: grid; gap: 4px; }
 .alsoref ul { margin: 0; padding-left: 18px; }
 /* tableaux */
@@ -110,7 +111,6 @@ footer { margin-top: 32px; font-size: 12.5px; color: var(--muted); display: grid
     <nav class="tabs" aria-label="Onglets">
       <a href="#simple" data-tab="simple">Calculateur simple</a>
       <a href="#avance" data-tab="avance">Calculateur avancé</a>
-      <a href="#multiple" data-tab="multiple">Plusieurs substances</a>
       <a href="#sources" data-tab="sources">Substances et sources</a>
     </nav>
   </div>
@@ -172,7 +172,8 @@ footer { margin-top: 32px; font-size: 12.5px; color: var(--muted); display: grid
             <div class="field"><label for="a-unit">Unité</label><select id="a-unit"></select></div>
           </div>
         </div>
-        <p id="a-multi-note" class="hint" hidden>Les substances se saisissent dans l'onglet <a href="#multiple" data-goto="multiple">Plusieurs substances</a> ; le patient et les options de cet onglet s'appliquent.</p>
+        <p id="a-multi-note" class="hint" hidden>Saisir les substances dans les tableaux sous le résultat.</p>
+        <p class="hint">Changer de mode efface les substances déjà saisies (le patient et les options sont conservés).</p>
         <div class="row2">
           <div class="field"><label for="a-water">Autre liquide bu en même temps (L)</label><input id="a-water" type="number" min="0" step="any" value="0"></div>
           <div class="field"><label for="a-count">Compter l'eau du produit liquide ?</label><select id="a-count"><option>Non</option><option>Oui</option></select></div>
@@ -181,14 +182,11 @@ footer { margin-top: 32px; font-size: 12.5px; color: var(--muted); display: grid
         <h2>3. Critères cliniques (cochés = alerte)</h2>
         <div id="a-crit" class="field"></div>
       </form>
-      <div class="result" id="r-avance" aria-live="polite"></div>
+      <div class="result sticky" id="r-avance" aria-live="polite"></div>
     </div>
-  </section>
-
-  <!-- PLUSIEURS -->
-  <section class="view" id="v-multiple" hidden>
-    <div class="panel">
-      <h2>A. Substances de la table</h2>
+    <!-- Plusieurs substances : affiché sous le calculateur avancé seulement dans ce mode -->
+    <div class="panel" id="a-multi" hidden style="margin-top:24px">
+      <h2>Plusieurs substances · A. Substances de la table</h2>
       <div class="tablewrap"><table id="t-a"><thead><tr><th>Substance</th><th>Quantité</th><th>Unité</th><th class="num">Sodium (mmol)</th><th class="num">Liquide (mL)</th><th></th></tr></thead><tbody></tbody></table></div>
       <div><button type="button" id="add-a">Ajouter une substance</button></div>
       <h2>B. Produits étiquetés (sodium par portion)</h2>
@@ -196,10 +194,6 @@ footer { margin-top: 32px; font-size: 12.5px; color: var(--muted); display: grid
       <div class="tablewrap"><table id="t-b"><thead><tr><th>Produit</th><th>Na par portion (mg)</th><th>Portion</th><th>Unité portion</th><th>Quantité</th><th>Unité</th><th class="num">Sodium (mmol)</th><th class="num">Liquide (mL)</th><th></th></tr></thead><tbody></tbody></table></div>
       <div><button type="button" id="add-b">Ajouter un produit</button></div>
       <dl class="kv" id="m-total" style="padding:0"></dl>
-    </div>
-    <div class="grid" style="margin-top:24px">
-      <div class="panel"><h2>Patient</h2><p class="hint" id="m-patient"></p><p class="hint">Pour changer le poids, la catégorie ou les options : onglet <a href="#avance" data-goto="avance">Calculateur avancé</a>.</p></div>
-      <div class="result" id="r-multiple" aria-live="polite"></div>
     </div>
   </section>
 
@@ -313,16 +307,16 @@ function patientMsg(kg, cat, na0) {
   return "";
 }
 
-// ---- état des tableaux (section A et B), avec des EXEMPLES comme dans l'Excel
-let rowsA = [
-  { sub: "Sel de table (chlorure de sodium)", qty: 2, unit: "c. à soupe (15 mL)", ex: true },
-  { sub: D.subs.find((s) => s.n.startsWith("Bicarbonate"))?.n || "", qty: 1, unit: "c. à soupe (15 mL)", ex: true },
-];
-const kik = D.subs.find((s) => s.n.includes("Kikkoman ordinaire"));
-let rowsB = [
-  { desc: "Sauce soya Kikkoman (960 mg / 15 mL)", na: 960, size: 15, sunit: "mL", qty: 250, qunit: "mL", ex: true },
-  { desc: "Bouillon en cube (1 100 mg / 250 mL)", na: 1100, size: 250, sunit: "mL", qty: 2, qunit: "portion(s)", ex: true },
-];
+// ---- état des tableaux (section A et B) : vides au départ et remis à zéro à chaque changement de mode
+const blankA = () => ({ sub: "", qty: NaN, unit: "" });
+const blankB = () => ({ desc: "", na: NaN, size: NaN, sunit: "", qty: NaN, qunit: "" });
+let rowsA = [blankA()];
+let rowsB = [blankB()];
+// Changement de mode : on ne garde pas la saisie de l'autre mode (le patient et les options restent)
+function resetIngestion() {
+  $("a-sub").value = D.subs[0].n; $("a-qty").value = "1"; $("a-unit").value = "c. à soupe (15 mL)";
+  rowsA = [blankA()]; rowsB = [blankB()]; drawTables();
+}
 
 function drawTables() {
   const subNames = D.subs.map((s) => s.n), uMV = UNITS_MV.map((u) => u.n), uAll = D.units.map((u) => u.n);
@@ -382,16 +376,18 @@ function compute() {
   const water = isFinite(num("a-water")) ? num("a-water") : 0, count = $("a-count").value === "Oui";
   const crit = [...$("a-crit").querySelectorAll("input")].some((x) => x.checked);
   const multi = document.querySelector('input[name="a-mode"]:checked').value === "plusieurs";
-  $("a-single").hidden = multi; $("a-multi-note").hidden = !multi;
+  $("a-single").hidden = multi; $("a-multi-note").hidden = !multi; $("a-multi").hidden = !multi;
   const mt = multiTotals();
   const one = chargeSub($("a-sub").value, num("a-qty"), $("a-unit").value);
   const ing = multi ? mt : one;
   const apm = patientMsg(ak, ac, na0);
   const base = { na0, kg: ak, cat: ac, f, crit, simple: false };
   render($("r-avance"), { ...base, mmol: ing.mmol, water: water + (count ? (ing.vol || 0) / 1000 : 0), msg: apm || ing.msg, tox: ing.tox });
-  render($("r-multiple"), { ...base, mmol: mt.mmol, water: water + (count ? mt.vol / 1000 : 0), msg: apm || mt.msg, tox: mt.tox });
-  $("m-total").innerHTML = `<dt>Sodium total</dt><dd>${fmt(mt.mmol, 1)} mmol (${fmt(mt.mmol * NA / 1000, 2)} g de Na)</dd><dt>Volume liquide des produits</dt><dd>${fmt(mt.vol)} mL</dd>`;
-  $("m-patient").textContent = `${isFinite(ak) ? fmt(ak, 1) + " kg" : "poids manquant"} · ${ac} · fraction d'eau ${fmt(f, 2)} L/kg · natrémie de départ ${fmt(na0)} mmol/L · eau bue ${fmt(water, 2)} L · eau du produit comptée : ${count ? "oui" : "non"}${crit ? " · critère clinique coché" : ""}.`;
+  // rappel du résultat sous les tableaux, pour ne pas devoir remonter
+  const naTxt = $("r-avance").querySelector(".na")?.textContent.trim() || "—";
+  const lvl = $("r-avance").dataset.level;
+  $("m-total").innerHTML = `<dt>Sodium total</dt><dd>${fmt(mt.mmol, 1)} mmol (${fmt(mt.mmol * NA / 1000, 2)} g de Na)</dd><dt>Volume liquide des produits</dt><dd>${fmt(mt.vol)} mL</dd>`
+    + `<dt><b>Natrémie maximale attendue</b></dt><dd><b>${esc(naTxt)}</b>${lvl ? ` · <span style="color:var(--${lvl === "vert" ? "green" : lvl === "rouge" ? "red" : "orange"})">${PILL[lvl]}</span>` : ""}</dd>`;
 }
 
 function drawSources() {
@@ -414,7 +410,7 @@ function drawSources() {
 
 // Onglets : changés par script (le simple lien #ancre ne fonctionne pas dans certains visualiseurs,
 // p. ex. un fichier ouvert dans un aperçu intégré). L'ancre de l'adresse est mise à jour quand c'est permis.
-const TABS = ["simple", "avance", "multiple", "sources"];
+const TABS = ["simple", "avance", "sources"];
 function goTab(tab) {
   showTab(tab);
   try { history.replaceState(null, "", "#" + tab); } catch (e) { /* aperçu sans historique : ignorer */ }
@@ -424,7 +420,7 @@ function showTab(forced) {
   let t = typeof forced === "string" ? forced : "";
   if (!t) { try { t = (location.hash || "").slice(1); } catch (e) { t = ""; } }
   const tab = TABS.includes(t) ? t : "simple";
-  for (const v of ["simple", "avance", "multiple", "sources"]) $("v-" + v).hidden = v !== tab;
+  for (const v of TABS) $("v-" + v).hidden = v !== tab;
   document.querySelectorAll("nav.tabs a").forEach((a) => { if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
 }
 
@@ -442,7 +438,10 @@ function init() {
     }
     if (e.target.id === "q") drawSources(); else compute();
   });
-  document.addEventListener("change", (e) => { if (e.target.closest("tr[data-i]") || e.target.name === "a-mode") compute(); });
+  document.addEventListener("change", (e) => {
+    if (e.target.name === "a-mode") { resetIngestion(); compute(); return; }
+    if (e.target.closest("tr[data-i]")) compute();
+  });
   document.addEventListener("click", (e) => {
     const link = e.target.closest("a[data-tab], a[data-goto]");
     if (link) { e.preventDefault(); goTab(link.dataset.tab || link.dataset.goto); return; }
