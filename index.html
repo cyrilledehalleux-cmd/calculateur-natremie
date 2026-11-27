@@ -22,6 +22,8 @@
   --accent: #5cbcc6; --accent-soft: #173a3f; --input: #2d2a18; --input-line: #6b5e2a;
   --red: #ff7a6e; --red-soft: #3d1a17; --orange: #ffb44d; --orange-soft: #3a2a12; --green: #6fd197; --green-soft: #15321f; color-scheme: dark }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* sinon .panel/.stack (display: grid) l'emportent hors de claude.ai */
+.stack { display: grid; gap: 14px; min-width: 0; }
 body { background: var(--bg); color: var(--ink); font-family: var(--f-text); font-size: 15px; line-height: 1.5; }
 .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
 header.top { border-bottom: 1px solid var(--line); background: var(--surface); }
@@ -36,7 +38,8 @@ nav.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--
 nav.tabs a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 section.view { padding-top: 24px; }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-@media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.grid.wide { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+@media (max-width: 820px) { .grid, .grid.wide { grid-template-columns: minmax(0, 1fr); } }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
 h2 { font-family: var(--f-head); font-size: 17px; font-weight: 600; margin: 0; }
 h3 { font-family: var(--f-head); font-size: 15px; font-weight: 600; margin: 4px 0 0; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
@@ -149,7 +152,7 @@ footer { margin-top: 32px; font-size: 12.5px; color: var(--muted); display: grid
 
   <!-- AVANCÉ -->
   <section class="view" id="v-avance" hidden>
-    <div class="grid">
+    <div class="grid wide">
       <form class="panel" id="f-avance" autocomplete="off">
         <h2>1. Patient</h2>
         <div class="row2">
@@ -165,15 +168,25 @@ footer { margin-top: 32px; font-size: 12.5px; color: var(--muted); display: grid
           <label><input type="radio" name="a-mode" id="a-mode-1" value="une" checked><span>Une substance</span></label>
           <label><input type="radio" name="a-mode" id="a-mode-n" value="plusieurs"><span>Plusieurs substances</span></label>
         </div>
-        <div id="a-single" class="panel" style="padding:0;border:0">
+        <div id="a-single" class="stack">
           <div class="field"><label for="a-sub">Substance</label><select id="a-sub"></select></div>
           <div class="row2">
             <div class="field"><label for="a-qty">Quantité ingérée</label><input id="a-qty" type="number" min="0" step="any" value="1"></div>
             <div class="field"><label for="a-unit">Unité</label><select id="a-unit"></select></div>
           </div>
         </div>
-        <p id="a-multi-note" class="hint" hidden>Saisir les substances dans les tableaux sous le résultat.</p>
-        <p class="hint">Changer de mode efface les substances déjà saisies (le patient et les options sont conservés).</p>
+        <!-- Plusieurs substances : remplace le bloc « une substance » dans ce mode -->
+        <div id="a-multi" class="stack" hidden>
+          <h3>A. Substances de la table</h3>
+          <div class="tablewrap"><table id="t-a"><thead><tr><th>Substance</th><th>Quantité</th><th>Unité</th><th class="num">Sodium (mmol)</th><th class="num">Liquide (mL)</th><th></th></tr></thead><tbody></tbody></table></div>
+          <div><button type="button" id="add-a">Ajouter une substance</button></div>
+          <h3>B. Produits étiquetés (sodium par portion)</h3>
+          <p class="hint">Portion en volume (mL, cuillère) : saisir la quantité en volume ou en portions. Portion en masse (g) : en masse ou en portions. L'étiquette indique le <b>sodium</b>, pas le sel (1 g de sel = 393 mg de Na).</p>
+          <div class="tablewrap"><table id="t-b"><thead><tr><th>Produit</th><th>Na par portion (mg)</th><th>Portion</th><th>Unité portion</th><th>Quantité</th><th>Unité</th><th class="num">Sodium (mmol)</th><th class="num">Liquide (mL)</th><th></th></tr></thead><tbody></tbody></table></div>
+          <div><button type="button" id="add-b">Ajouter un produit</button></div>
+          <dl class="kv" id="m-total" style="padding:0"></dl>
+        </div>
+        <p class="hint">Changer de mode ne perd pas la saisie de l'autre mode, mais seul le mode choisi entre dans le calcul.</p>
         <div class="row2">
           <div class="field"><label for="a-water">Autre liquide bu en même temps (L)</label><input id="a-water" type="number" min="0" step="any" value="0"></div>
           <div class="field"><label for="a-count">Compter l'eau du produit liquide ?</label><select id="a-count"><option>Non</option><option>Oui</option></select></div>
@@ -183,17 +196,6 @@ footer { margin-top: 32px; font-size: 12.5px; color: var(--muted); display: grid
         <div id="a-crit" class="field"></div>
       </form>
       <div class="result sticky" id="r-avance" aria-live="polite"></div>
-    </div>
-    <!-- Plusieurs substances : affiché sous le calculateur avancé seulement dans ce mode -->
-    <div class="panel" id="a-multi" hidden style="margin-top:24px">
-      <h2>Plusieurs substances · A. Substances de la table</h2>
-      <div class="tablewrap"><table id="t-a"><thead><tr><th>Substance</th><th>Quantité</th><th>Unité</th><th class="num">Sodium (mmol)</th><th class="num">Liquide (mL)</th><th></th></tr></thead><tbody></tbody></table></div>
-      <div><button type="button" id="add-a">Ajouter une substance</button></div>
-      <h2>B. Produits étiquetés (sodium par portion)</h2>
-      <p class="hint">Portion en volume (mL, cuillère) : saisir la quantité en volume ou en portions. Portion en masse (g) : en masse ou en portions. L'étiquette indique le <b>sodium</b>, pas le sel (1 g de sel = 393 mg de Na).</p>
-      <div class="tablewrap"><table id="t-b"><thead><tr><th>Produit</th><th>Na par portion (mg)</th><th>Portion</th><th>Unité portion</th><th>Quantité</th><th>Unité</th><th class="num">Sodium (mmol)</th><th class="num">Liquide (mL)</th><th></th></tr></thead><tbody></tbody></table></div>
-      <div><button type="button" id="add-b">Ajouter un produit</button></div>
-      <dl class="kv" id="m-total" style="padding:0"></dl>
     </div>
   </section>
 
@@ -307,16 +309,11 @@ function patientMsg(kg, cat, na0) {
   return "";
 }
 
-// ---- état des tableaux (section A et B) : vides au départ et remis à zéro à chaque changement de mode
+// ---- état des tableaux (section A et B) : vides au départ ; conservés quand on change de mode
 const blankA = () => ({ sub: "", qty: NaN, unit: "" });
 const blankB = () => ({ desc: "", na: NaN, size: NaN, sunit: "", qty: NaN, qunit: "" });
 let rowsA = [blankA()];
 let rowsB = [blankB()];
-// Changement de mode : on ne garde pas la saisie de l'autre mode (le patient et les options restent)
-function resetIngestion() {
-  $("a-sub").value = D.subs[0].n; $("a-qty").value = "1"; $("a-unit").value = "c. à soupe (15 mL)";
-  rowsA = [blankA()]; rowsB = [blankB()]; drawTables();
-}
 
 function drawTables() {
   const subNames = D.subs.map((s) => s.n), uMV = UNITS_MV.map((u) => u.n), uAll = D.units.map((u) => u.n);
@@ -376,7 +373,8 @@ function compute() {
   const water = isFinite(num("a-water")) ? num("a-water") : 0, count = $("a-count").value === "Oui";
   const crit = [...$("a-crit").querySelectorAll("input")].some((x) => x.checked);
   const multi = document.querySelector('input[name="a-mode"]:checked').value === "plusieurs";
-  $("a-single").hidden = multi; $("a-multi-note").hidden = !multi; $("a-multi").hidden = !multi;
+  // seul le mode choisi est affiché et calculé ; la saisie de l'autre mode est gardée telle quelle
+  $("a-single").hidden = multi; $("a-multi").hidden = !multi;
   const mt = multiTotals();
   const one = chargeSub($("a-sub").value, num("a-qty"), $("a-unit").value);
   const ing = multi ? mt : one;
@@ -439,8 +437,7 @@ function init() {
     if (e.target.id === "q") drawSources(); else compute();
   });
   document.addEventListener("change", (e) => {
-    if (e.target.name === "a-mode") { resetIngestion(); compute(); return; }
-    if (e.target.closest("tr[data-i]")) compute();
+    if (e.target.name === "a-mode" || e.target.closest("tr[data-i]")) compute();
   });
   document.addEventListener("click", (e) => {
     const link = e.target.closest("a[data-tab], a[data-goto]");
