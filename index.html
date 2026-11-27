@@ -1,6 +1,14 @@
 <title>Natrémie après ingestion de sodium</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0d6872">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Natrémie Na+">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -28,6 +36,9 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-text); fon
 .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
 header.top { border-bottom: 1px solid var(--line); background: var(--surface); }
 header.top .wrap { padding-block: 18px 0; display: grid; gap: 4px; }
+.brand { display: flex; gap: 14px; align-items: center; }
+.brand img { flex: none; border-radius: 12px; }
+.brand > div { display: grid; gap: 2px; min-width: 0; }
 .eyebrow { font-family: var(--f-head); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: var(--accent); font-weight: 600; }
 h1 { font-family: var(--f-head); font-weight: 600; font-size: clamp(22px, 3.2vw, 30px); margin: 0; text-wrap: balance; line-height: 1.15; }
 .proto { font-size: 13px; color: var(--muted); max-width: 75ch; }
@@ -108,8 +119,13 @@ footer { margin-top: 32px; font-size: 12.5px; color: var(--muted); display: grid
 
 <header class="top">
   <div class="wrap">
-    <div class="eyebrow">Toxicologie · outil de triage</div>
-    <h1>Natrémie maximale attendue après ingestion de sodium</h1>
+    <div class="brand">
+      <img src="icons/logo-96.png" alt="" width="52" height="52">
+      <div>
+        <div class="eyebrow">Toxicologie · outil de triage</div>
+        <h1>Natrémie maximale attendue après ingestion de sodium</h1>
+      </div>
+    </div>
     <div class="proto"><b>Prototype non validé, ne pas utiliser seul pour une décision clinique.</b> Valeur maximale théorique : absorption complète, sans vomissement ni excrétion. Données : calculateur Excel v2.2 (2026-11-27).</div>
     <nav class="tabs" aria-label="Onglets">
       <a href="#simple" data-tab="simple">Calculateur simple</a>
@@ -449,6 +465,10 @@ function init() {
   document.querySelectorAll("form").forEach((f) => f.addEventListener("submit", (e) => e.preventDefault()));
   window.addEventListener("hashchange", () => showTab());
   showTab(); compute();
+  // Application installable : mode hors ligne (seulement sur un site http/https, pas en fichier local)
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => { /* sans hors ligne : la page fonctionne quand même */ });
+  }
 }
 init();
 </script>

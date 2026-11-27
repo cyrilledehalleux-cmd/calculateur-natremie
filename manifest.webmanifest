@@ -1,0 +1,31 @@
+{
+ "name": "Natrémie après ingestion de sodium",
+ "short_name": "Natrémie Na+",
+ "description": "Prototype non validé : natrémie maximale attendue après ingestion de sodium.",
+ "lang": "fr-CA",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f3f6f6",
+ "theme_color": "#0d6872",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
