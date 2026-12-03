@@ -83,6 +83,12 @@ input[type=number] { font-family: var(--f-num); }
 .result[data-level="rouge"] .conduct { color: var(--red); }
 .result[data-level="orange"] .conduct { color: var(--orange); }
 .result[data-level="vert"] .conduct { color: var(--green); }
+.dosekg { margin-top: 8px; padding: 8px 12px; border-radius: 6px; background: var(--surface); border: 2px solid var(--line); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.dosekg .v { font-family: var(--f-num); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dosekg .lbl { font-weight: 600; }
+.dosekg .ref { font-size: 13px; color: var(--muted); }
+.dosekg.over { border-color: var(--orange); }
+.dosekg.over .v { color: var(--orange); }
 .pill { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; width: max-content; }
 dl.kv { margin: 0; padding: 14px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; }
 dl.kv dt { color: var(--muted); font-size: 14px; }
@@ -523,11 +529,11 @@ function render(el, p) {
       <span class="pill" style="color:var(--${lv === "vert" ? "green" : lv === "rouge" ? "red" : "orange"})">${PILL[lv]}</span>
       <div class="conduct">${CONDUCT[lv]}${p.simple && lv === "vert" ? " et aucun critère de référence" : ""}</div>
       ${babyNote ? `<div class="hint">${esc(babyNote.trim())}</div>` : ""}
+      <div class="dosekg${mmolkg >= 8 ? " over" : ""}"><span class="lbl">Dose ingérée</span><span class="v">${fmt(mmolkg, 1)} mmol Na/kg</span><span class="ref">(${fmt(p.mmol)} mmol ÷ ${fmt(p.kg, 1)} kg ; repère : 8 mmol/kg${mmolkg >= 8 ? ", atteint" : ""})</span></div>
     </div>
     <dl class="kv">
       <dt>Hausse prévue</dt><dd>+${fmt(na - p.na0)} mmol/L</dd>
       <dt>Charge sodée</dt><dd>${fmt(p.mmol)} mmol</dd>
-      <dt>Charge par kg (repère : 8 mmol/kg)</dt><dd>${fmt(mmolkg, 1)} mmol/kg</dd>
       <dt>Sodium ingéré</dt><dd>${fmt(p.mmol * NA / 1000, 2)} g de Na</dd>
       <dt>Équivalent en sel de table</dt><dd>${fmt(gNaCl, 1)} g (${fmt(spoons, 1)} c. à soupe)</dd>
       <dt>Eau corporelle totale (ECT)</dt><dd>${fmt(ect, 1)} L</dd>
