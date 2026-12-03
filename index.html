@@ -100,6 +100,7 @@ th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line
 th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 td.num { font-family: var(--f-num); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 td input, td select { padding: 6px 7px; }
+.prod select { max-width: 100%; text-overflow: ellipsis; }
 td .rowmsg { color: var(--red); font-size: 12.5px; font-weight: 500; }
 button { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 4px; padding: 7px 12px; cursor: pointer; }
 button.ghost { border-color: transparent; color: var(--muted); padding: 4px 8px; }
@@ -119,6 +120,78 @@ a { color: var(--accent); }
 .tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; margin-left: 4px; }
 footer { margin-top: 32px; font-size: 12.5px; color: var(--muted); display: grid; gap: 4px; }
 @media (prefers-reduced-motion: no-preference) { .result .band { transition: background-color .2s; } }
+/* valeurs calculées : couleur d'accent, en gras */
+.calc { color: var(--accent); font-weight: 600; }
+td.num.calc { font-weight: 600; }
+.calcnote { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.totalbox { border: 2px solid var(--accent); border-radius: 6px; background: var(--accent-soft); padding: 12px 14px; display: grid; gap: 6px; }
+.totalbox .big { font-family: var(--f-num); font-size: 22px; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.modenote { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 8px 12px; font-size: 13.5px; border-radius: 0 4px 4px 0; }
+input.numf { font-family: var(--f-num); }
+/* section B : une fiche par produit, deux zones distinctes */
+:root { --lab: #e8eefc; --lab-line: #7f9be0; --lab-ink: #213f8f; --ing: #fff6d3; --ing-line: #c9a93a; --ing-ink: #7a5a00; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lab: #182340; --lab-line: #4f6fc0; --lab-ink: #a9c0ff; --ing: #2d2a18; --ing-line: #8a7630; --ing-ink: #f1d77a; } }
+:root[data-theme="dark"] { --lab: #182340; --lab-line: #4f6fc0; --lab-ink: #a9c0ff; --ing: #2d2a18; --ing-line: #8a7630; --ing-ink: #f1d77a; }
+.prods { display: grid; gap: 14px; }
+.prod { border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: grid; gap: 10px; background: var(--surface); min-width: 0; }
+.prod-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: end; }
+.prod-zones { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; }
+.zone { border-radius: 6px; padding: 10px 12px 12px; display: grid; gap: 8px; min-width: 0; }
+.zone-title { font-family: var(--f-head); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; display: flex; gap: 6px; align-items: center; }
+.zone.lab { background: var(--lab); border: 2px solid var(--lab-line); }
+.zone.lab .zone-title { color: var(--lab-ink); }
+.zone.ing { background: var(--ing); border: 2px solid var(--ing-line); }
+.zone.ing .zone-title { color: var(--ing-ink); }
+.zone .cols { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.zone input, .zone select { background: var(--surface); }
+.zone .field label { font-size: 12.5px; }
+.badge { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; font-weight: 600; color: #fff; background: var(--lab-ink); font-family: var(--f-text); flex: none; }
+.zone.ing .badge { background: var(--ing-ink); }
+.prod-out { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; font-size: 14px; }
+.prod-out .calc { font-family: var(--f-num); font-size: 17px; }
+.prod-msg { color: var(--red); font-size: 13px; font-weight: 500; }
+.prod-info { color: var(--muted); font-size: 12.5px; }
+.prod-info.bad { color: var(--orange); font-weight: 600; }
+@media (max-width: 900px) { .prod-zones { grid-template-columns: minmax(0, 1fr); } }
+/* produits : choix A (substance de la table) ou B (produit sur mesure) pour chaque produit */
+.prod[data-t="A"] { border-left: 6px solid var(--accent); }
+.prod[data-t="B"] { border-left: 6px solid var(--lab-line); }
+.prod.pending { border-style: dashed; }
+.prod-top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.prod-num { font-family: var(--f-head); font-weight: 600; font-size: 15px; }
+.prod-top [data-del] { margin-left: auto; }
+.tsw { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.tsw button { border: 0; border-radius: 0; padding: 5px 10px; font-size: 13px; color: var(--muted); min-height: 0; }
+.tsw button + button { border-left: 1px solid var(--line); }
+.tsw button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+.tsw button[data-pick="B"][aria-pressed="true"] { background: var(--lab-ink); }
+.choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.pick { display: grid; gap: 4px; text-align: left; padding: 12px 14px; border-width: 2px; }
+.pick b { font-size: 15px; }
+.pick span { font-size: 13px; color: var(--muted); }
+.pick[data-pick="A"] { border-color: var(--accent); } .pick[data-pick="A"] b { color: var(--accent); }
+.pick[data-pick="B"] { border-color: var(--lab-line); } .pick[data-pick="B"] b { color: var(--lab-ink); }
+details.steps { border-top: 1px dashed var(--line); padding-top: 6px; font-size: 13px; }
+details.steps summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: 12.5px; }
+details.steps ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 3px; }
+details.steps b { color: var(--accent); font-weight: 600; }
+details.steps li.hi { background: var(--ing); border: 2px solid var(--ing-line); border-radius: 4px; padding: 4px 8px; margin-left: -8px; }
+details.steps .used { display: inline-block; font-size: 11px; font-weight: 600; color: var(--ing-ink); text-transform: uppercase; letter-spacing: .04em; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 9px 16px; }
+button.primary:hover { filter: brightness(1.1); }
+.acols { display: grid; gap: 8px; grid-template-columns: minmax(0, 2.2fr) minmax(0, .8fr) minmax(0, 1.3fr); }
+/* exemple d'étiquette */
+details.ex { border: 1px dashed var(--lab-line); border-radius: 6px; padding: 8px 12px; background: var(--surface); }
+details.ex summary { cursor: pointer; font-weight: 600; color: var(--lab-ink); }
+.ex-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; margin-top: 10px; align-items: start; }
+.ex-img { position: relative; width: 270px; max-width: 100%; }
+.ex-img img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 4px; image-rendering: auto; }
+.ex-hl { position: absolute; border: 3px solid; border-radius: 4px; pointer-events: none; }
+.ex-hl span { position: absolute; left: -12px; top: -12px; }
+.ex-legend { display: grid; gap: 8px; font-size: 14px; }
+.ex-legend .row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; }
+.ex-legend b.v { font-family: var(--f-num); }
+@media (max-width: 640px) { .ex-body { grid-template-columns: minmax(0, 1fr); } .ex-img { margin: 0 auto; } }
 /* barre de résultat fixe (téléphone seulement) */
 .mbar { display: none; }
 nav.tabs .sm { display: none; }
@@ -150,14 +223,11 @@ nav.tabs .sm { display: none; }
   dl.kv dt, dl.kv dd { font-size: 15.5px; }
   .na { font-size: 56px; }
   .conduct { font-size: 20px; }
-  /* tableaux A et B : une fiche par ligne */
   .tablewrap { overflow: visible; }
-  #t-a thead, #t-b thead { display: none; }
-  #t-a, #t-b, #t-a tbody, #t-b tbody { display: block; width: 100%; }
-  #t-a tr, #t-b tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 14px; margin-bottom: 12px;
-                     border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
-  #t-a td, #t-b td { display: block; border: 0; padding: 0; min-width: 0 !important; width: auto !important; }
-  #t-a td.full, #t-b td.full { grid-column: 1 / -1; }
+  .acols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .acols .field:first-child { grid-column: 1 / -1; }
+  .prod-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .prod-head .field:first-child { grid-column: 1 / -1; }
   td[data-label]::before { content: attr(data-label); display: block; font-size: 14px; color: var(--muted); margin-bottom: 4px; font-family: var(--f-text); }
   td.num { text-align: left; font-size: 17px; }
   .mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center;
@@ -202,13 +272,15 @@ nav.tabs .sm { display: none; }
         <h2>Saisie</h2>
         <div class="field"><label for="s-sub">Substance</label><select id="s-sub"></select></div>
         <div class="row2">
-          <div class="field"><label for="s-qty">Quantité ingérée</label><input id="s-qty" type="number" min="0" step="any" value="1"></div>
+          <div class="field"><label for="s-qty">Quantité ingérée</label><input id="s-qty" class="numf" type="text" inputmode="decimal" value="1" placeholder="ex. 1, 0,5 ou 1/2"></div>
           <div class="field"><label for="s-unit">Unité</label><select id="s-unit"></select></div>
         </div>
         <div class="row2">
           <div class="field"><label for="s-kg">Poids (kg)</label><input id="s-kg" type="number" min="0" step="any" value="70"></div>
           <div class="field"><label for="s-cat">Catégorie (sexe et âge)</label><select id="s-cat"></select></div>
         </div>
+        <div class="prod-out"><span>Sodium <span class="calcnote">(calculé)</span> : <span class="calc" id="s-mmol">—</span></span></div>
+        <details class="steps"><summary>Détail du calcul (paramètres utilisés)</summary><div id="s-steps"></div></details>
         <p class="hint">Hypothèses fixes : natrémie de départ 140 mmol/L, aucune eau bue en même temps (prudent), fraction d'eau corporelle selon la catégorie. Autres substances ou options : onglet Calculateur avancé.</p>
         <div class="alsoref">
           <h3>Référer aussi, quel que soit le résultat, si</h3>
@@ -239,29 +311,31 @@ nav.tabs .sm { display: none; }
           <div class="field"><label for="a-na0">Natrémie de départ (mmol/L)</label><input id="a-na0" type="number" min="0" step="any" value="140"></div>
         </div>
         <h2>2. Ingestion</h2>
-        <div class="seg" role="radiogroup" aria-label="Mode">
-          <label><input type="radio" name="a-mode" id="a-mode-1" value="une" checked><span>Une substance</span></label>
-          <label><input type="radio" name="a-mode" id="a-mode-n" value="plusieurs"><span>Plusieurs substances</span></label>
+        <!-- Un ou plusieurs produits : une seule liste ; chaque produit est de type A ou B -->
+        <div id="a-multi" class="stack">
+          <div class="modenote">Ajouter <b>chaque produit ingéré</b> (un seul ou plusieurs) : la natrémie est calculée sur le <b>total</b> du sodium de <b>tous les produits</b> (A + B). Le détail du calcul s'affiche sous chaque produit.</div>
+          <p class="hint">Pour chaque produit, choisir son type : <b style="color:var(--accent)">A. Substance de la table</b> (sel, bicarbonate, sauce soya… : substance, quantité, unité) ou <b style="color:var(--lab-ink)">B. Produit sur mesure</b> (produit étiqueté : on recopie la fiche nutritionnelle). En B, la zone <b style="color:var(--lab-ink)">bleue</b> recopie la <b>fiche nutritionnelle</b> et la zone <b style="color:var(--ing-ink)">jaune</b> décrit <b>ce que la personne a ingéré</b>. L'étiquette indique le <b>sodium</b>, pas le sel (1 g de sel = 393 mg de Na). Les fractions sont acceptées (1/4, 1/8, 1 1/2).</p>
+          <details class="ex" id="ex-label">
+            <summary>Voir un exemple : comment lire une fiche nutritionnelle</summary>
+            <div class="ex-body">
+              <div class="ex-img">
+                <img src="images/exemple-etiquette-bicarbonate.png" alt="Fiche nutritionnelle : par 1/4 c. à thé (1 g), sodium 270 mg" width="203" height="300">
+                <div class="ex-hl" style="left:2%;top:14.3%;width:62%;height:7.2%;border-color:var(--lab-line)"><span class="badge">2</span></div>
+                <div class="ex-hl" style="left:2%;top:53.2%;width:96%;height:4.8%;border-color:var(--lab-ink)"><span class="badge">1</span></div>
+              </div>
+              <div class="ex-legend">
+                <div class="row"><span class="badge">1</span><div><b>Sodium par portion (mg)</b> : ligne « Sodium » → <b class="v">270</b></div></div>
+                <div class="row"><span class="badge">2</span><div>Ligne « pour… » (la portion) :<br>• <b>Taille de la portion</b> → <b class="v">1/4</b><br>• <b>Unité de la portion</b> → <b class="v">c. à thé (5 mL)</b><br>• <b>Poids de la portion (g)</b>, facultatif → <b class="v">1</b> (le nombre entre parenthèses)</div></div>
+                <div class="row"><span class="badge" style="background:var(--ing-ink)">3</span><div><b>Quantité ingérée</b> : ce que la personne a pris, par exemple <b class="v">2</b> + <b class="v">c. à soupe (15 mL)</b>.<br>Ou bien un nombre de portions, avec l'unité « portion(s) ».</div></div>
+                <div class="hint">Résultat : 30 mL ÷ 1,25 mL = 24 portions × 270 mg = 6 480 mg de Na = 281,9 mmol. Le poids de la portion permet aussi une saisie en grammes, et la page vérifie la teneur : 270 mg/g ≈ bicarbonate pur (274 mg/g).</div>
+                <div><button type="button" id="ex-fill" class="primary">+ Ajouter cet exemple comme produit</button></div>
+              </div>
+            </div>
+          </details>
+          <div class="prods" id="t-p"></div>
+          <div><button type="button" id="add-p">+ Ajouter un produit</button></div>
+          <div class="totalbox" id="m-total"></div>
         </div>
-        <div id="a-single" class="stack">
-          <div class="field"><label for="a-sub">Substance</label><select id="a-sub"></select></div>
-          <div class="row2">
-            <div class="field"><label for="a-qty">Quantité ingérée</label><input id="a-qty" type="number" min="0" step="any" value="1"></div>
-            <div class="field"><label for="a-unit">Unité</label><select id="a-unit"></select></div>
-          </div>
-        </div>
-        <!-- Plusieurs substances : remplace le bloc « une substance » dans ce mode -->
-        <div id="a-multi" class="stack" hidden>
-          <h3>A. Substances de la table</h3>
-          <div class="tablewrap"><table id="t-a"><thead><tr><th>Substance</th><th>Quantité</th><th>Unité</th><th class="num">Sodium (mmol)</th><th class="num">Liquide (mL)</th><th></th></tr></thead><tbody></tbody></table></div>
-          <div><button type="button" id="add-a">Ajouter une substance</button></div>
-          <h3>B. Produits étiquetés (sodium par portion)</h3>
-          <p class="hint">Portion en volume (mL, cuillère) : saisir la quantité en volume ou en portions. Portion en masse (g) : en masse ou en portions. L'étiquette indique le <b>sodium</b>, pas le sel (1 g de sel = 393 mg de Na).</p>
-          <div class="tablewrap"><table id="t-b"><thead><tr><th>Produit</th><th>Na par portion (mg)</th><th>Portion</th><th>Unité portion</th><th>Quantité</th><th>Unité</th><th class="num">Sodium (mmol)</th><th class="num">Liquide (mL)</th><th></th></tr></thead><tbody></tbody></table></div>
-          <div><button type="button" id="add-b">Ajouter un produit</button></div>
-          <dl class="kv" id="m-total" style="padding:0"></dl>
-        </div>
-        <p class="hint">Changer de mode ne perd pas la saisie de l'autre mode, mais seul le mode choisi entre dans le calcul.</p>
         <div class="row2">
           <div class="field"><label for="a-water">Autre liquide bu en même temps (L)</label><input id="a-water" type="number" min="0" step="any" value="0"></div>
           <div class="field"><label for="a-count">Compter l'eau du produit liquide ?</label><select id="a-count"><option>Non</option><option>Oui</option></select></div>
@@ -297,7 +371,7 @@ nav.tabs .sm { display: none; }
 </div>
 
 <script>
-const D = {"version": "v2.2 (2026-11-27)", "units": [{"n": "g", "t": "Masse", "f": 1}, {"n": "mg", "t": "Masse", "f": 0.001}, {"n": "kg", "t": "Masse", "f": 1000}, {"n": "mL", "t": "Volume", "f": 1}, {"n": "L", "t": "Volume", "f": 1000}, {"n": "c. à thé (5 mL)", "t": "Volume", "f": 5}, {"n": "c. à soupe (15 mL)", "t": "Volume", "f": 15}, {"n": "tasse (250 mL)", "t": "Volume", "f": 250}, {"n": "portion(s)", "t": "Portion", "f": 1}], "ect": [{"n": "Homme adulte", "f": 0.6, "src": "Adrogué & Madias, NEJM 2000"}, {"n": "Femme adulte", "f": 0.5, "src": "Adrogué & Madias, NEJM 2000"}, {"n": "Homme âgé (65 ans et plus)", "f": 0.5, "src": "Adrogué & Madias, NEJM 2000"}, {"n": "Femme âgée (65 ans et plus)", "f": 0.45, "src": "Adrogué & Madias, NEJM 2000"}, {"n": "Enfant (6 mois à 17 ans)", "f": 0.6, "src": "Adrogué & Madias, NEJM 2000 ; Friis-Hansen 1961, tableau I : 6–12 mois 0,60 ; 1–15 ans 0,57–0,64"}, {"n": "Nourrisson (moins de 6 mois)", "f": 0.7, "src": "Friis-Hansen, Pediatrics 1961, tableau I : naissance 0,78 ; 1–30 j 0,74 ; 1–3 mois 0,72 ; 3–6 mois 0,70 (0,7 = prudent)"}], "simple": ["Sel de table (chlorure de sodium)", "Gros sel ou sel casher", "Sel de rue (sel de déglaçage, halite)", "Bicarbonate de sodium (bicarbonate de soude)", "Sauce soya Kikkoman ordinaire (960 mg Na/15 mL)", "Sauce soya shoyu générique (FCEN, ≈ 890 mg Na/15 mL)", "Eau de mer (océan ouvert, salinité 35)", "Eau de Javel ordinaire (NaOCl 5,25 % + NaCl 4 %)"], "subs": [{"n": "Sel de table (chlorure de sodium)", "e": "Solide", "comp": "NaCl", "g": 17.111567419575632, "d": 1.22, "ml": 20.87611225188227, "rng": "1,14 – 1,38", "src": "Santé Canada FCEN 214 (5 mL = 6,1 g) ; USDA FDC 173468 ; FAO-INFOODS v2 ; Campbell 2017", "tox": "", "com": "Excel v0 : 1,14 = valeur basse (Campbell 2017 : 5,7 g par c. à thé) ; corrigé à 1,22 (FCEN : 6,1 g par c. à thé ; USDA : 6 g). FAO-INFOODS : table 1,217 ; sel fin 1,38 ; granulé 1,28. 1 g de NaCl = 17,1 mmol = 393 mg de Na.", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}, {"l": "Santé Canada FCEN 214, sel de table (portions)", "u": "https://food-nutrition.canada.ca/cnf-fce/serving-portion?id=214", "pdf": false}, {"l": "USDA FDC 173468, sel de table (mesures)", "u": null, "pdf": true}, {"l": "FAO-INFOODS 2012, Density Database v2.0", "u": "https://www.fao.org/infoods/infoods/tables-and-databases/faoinfoods-databases/en/", "pdf": false}, {"l": "Campbell 2017, Nutrients", "u": "https://doi.org/10.3390/nu9070648", "pdf": false}]}, {"n": "Gros sel ou sel casher", "e": "Solide", "comp": "NaCl", "g": 17.111567419575632, "d": 1, "ml": 17.111567419575632, "rng": "0,56 – 1,22", "src": "USDA FDC Branded (46 sels casher : médiane 0,97 g/mL) ; Morton et Windsor casher 0,96 ; Diamond Crystal 0,56 ; Codex CXS 150 (≥ 97 % NaCl)", "tox": "NaCl presque pur : seule la forme des cristaux change le poids par cuillère.", "com": "Absent de l'Excel v0. Valeur de 1,0 g/mL retenue par l'utilisateur (2026-11-27). Le gros sel n'est pas dilué (Codex : ≥ 97 % NaCl ; étiquettes ≈ 400 mg Na/g) : la variabilité vient de la forme des cristaux (Diamond Crystal, en flocons, est le plus léger : 0,56). Pour une marque précise, saisir la masse si possible.", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}, {"l": "USDA FDC (API), portions : MSG, sels casher, gros sels", "u": null, "pdf": true}, {"l": "Morton Coarse Kosher Salt, page produit", "u": null, "pdf": true}, {"l": "Open Food Facts, Windsor Kosher Salt", "u": "https://world.openfoodfacts.org/product/0066010070372", "pdf": false}, {"l": "Codex CXS 150-1985, sel de qualité alimentaire", "u": null, "pdf": true}]}, {"n": "Fleur de sel, sel gris (saisir la masse)", "e": "Solide", "comp": "NaCl", "g": 17.111567419575632, "d": null, "ml": null, "rng": "non validée", "src": "—", "tox": "Cristaux irréguliers ou humides : saisir la masse.", "com": "Masse volumique non validée : la valeur Maldon (1,22, myfooddata) est douteuse. Le sel gris est humide, donc un peu moins riche en Na par gramme ; le calcul à 100 % NaCl reste prudent.", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}, {"l": "USDA Branded (myfooddata) : Morton, Diamond Crystal, Maldon", "u": null, "pdf": true}, {"l": "Codex CXS 150-1985, sel de qualité alimentaire", "u": null, "pdf": true}]}, {"n": "Sel de rue (sel de déglaçage, halite)", "e": "Solide", "comp": "NaCl (≥ 90–95 %)", "g": 17.111567419575632, "d": 1.2, "ml": 20.533880903490758, "rng": "1,15 – 1,20 (vrac)", "src": "Compass Minerals Safe Step 3300, Goderich ON (NaCl ≥ 95 %, 72 lb/pi³ = 1,15) ; Thawrox 6 (NaCl ≥ 90 %, ≈ 1 200 kg/m³) ; FDS Compass (Sifto)", "tox": "Calcul prudent à 100 % NaCl. Mélanges possibles (CaCl2, MgCl2, KCl, sable) : lire l'étiquette ; ferrocyanure anti-agglomérant en traces.", "com": "Ajouté en v2. Fiches Cargill (70–80 lb/pi³ = 1,12–1,28) non téléchargeables (403). Sika : mélange NaCl et silice. Les mélanges avec CaCl2 ou MgCl2 contiennent moins de Na : 100 % NaCl est donc prudent.", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}, {"l": "Compass Minerals Safe Step 3300 (Goderich)", "u": null, "pdf": true}, {"l": "Compass Minerals UK, Thawrox 6", "u": null, "pdf": true}, {"l": "FDS Compass Minerals NaCl (Sifto)", "u": null, "pdf": true}, {"l": "FDS Sika Ice Melting Products", "u": null, "pdf": true}]}, {"n": "Bloc de sel compressé (pierre à lécher pour animaux)", "e": "Solide", "comp": "NaCl", "g": 17.111567419575632, "d": 2.17, "ml": 37.13210130047912, "rng": "≤ 2,165 (cristal pur)", "src": "NIST SRM 919b, FDS NaCl (masse volumique 2,165 g/mL) ; FDS Compass (sels pour animaux)", "tox": "Situation rare. Volume = dimensions du morceau (1 cm³ = 1 mL). Blocs minéralisés : environ 95 % NaCl ; valeur prudente.", "com": "Ajouté en v2 à la demande de l'utilisateur. 2,17 = masse volumique du cristal de NaCl (borne haute) ; un bloc pressé est un peu moins dense.", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}, {"l": "NIST SRM 919b, FDS NaCl (2,165 g/mL)", "u": null, "pdf": true}, {"l": "FDS Compass Minerals NaCl (Sifto)", "u": null, "pdf": true}]}, {"n": "Bicarbonate de sodium (bicarbonate de soude)", "e": "Solide", "comp": "NaHCO3", "g": 11.903911625360093, "d": 0.94, "ml": 11.189676927838487, "rng": "0,92 – 0,96", "src": "Santé Canada FCEN 4005 (5 mL = 4,7 g) ; USDA FDC 175040 ; POISINDEX", "tox": "Alcalose métabolique, hypokaliémie, hypocalcémie", "com": "Excel v0 : 1,06 surestime d'environ 13 % ; corrigé à 0,94. USDA : 4,6 g par c. à thé ; POISINDEX : 4,8 g. 1 c. à thé ≈ 56 mmol Na. Toxicité acide-base souvent au premier plan (Al-Abri 2014).", "links": [{"l": "PubChem CID 516892", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/516892", "pdf": false}, {"l": "Santé Canada FCEN 4005, bicarbonate de soude (portions)", "u": "https://food-nutrition.canada.ca/cnf-fce/serving-portion?id=4005", "pdf": false}, {"l": "USDA FDC 175040, bicarbonate (mesures)", "u": null, "pdf": true}, {"l": "POISINDEX, bicarbonate de sodium", "u": null, "pdf": true}, {"l": "TOXINZ, bicarbonate de sodium", "u": null, "pdf": true}]}, {"n": "Carbonate de sodium anhydre, dense", "e": "Solide", "comp": "Na2CO3", "g": 18.870060761595653, "d": 1.04, "ml": 19.62486319205948, "rng": "1,00 – 1,10", "src": "Tata Chemicals, fiche technique soda ash dense", "tox": "CAUSTIQUE (pH ≈ 11,5)", "com": "Excel v0 : 1,04 correct. Les « cristaux de soude » du commerce peuvent être anhydres (soude à laver en poudre) ou décahydratés : vérifier l'étiquette.", "links": [{"l": "PubChem CID 10340", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/10340", "pdf": false}, {"l": "Tata Chemicals, carbonate dense", "u": null, "pdf": true}]}, {"n": "Carbonate de sodium anhydre, léger", "e": "Solide", "comp": "Na2CO3", "g": 18.870060761595653, "d": 0.64, "ml": 12.076838887421218, "rng": "0,55 – 0,72", "src": "Tata Chemicals, fiche technique soda ash light", "tox": "CAUSTIQUE (pH ≈ 11,5)", "com": "Excel v0 : 0,80 trop élevé ; valeur centrale de la fiche 0,64.", "links": [{"l": "PubChem CID 10340", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/10340", "pdf": false}, {"l": "Tata Chemicals, carbonate léger", "u": null, "pdf": true}]}, {"n": "Carbonate de sodium monohydraté", "e": "Solide", "comp": "Na2CO3·H2O", "g": 16.128642048982684, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "CAUSTIQUE", "com": "Absent de l'Excel v0. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 2735133", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/2735133", "pdf": false}]}, {"n": "Carbonate de sodium décahydraté (cristaux de soude)", "e": "Solide", "comp": "Na2CO3·10H2O", "g": 6.989634372225989, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "CAUSTIQUE", "com": "Excel v0 : masse molaire exacte, masse volumique vide. 7,0 mmol Na/g contre 18,9 pour l'anhydre. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 151402", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/151402", "pdf": false}]}, {"n": "Phosphate trisodique anhydre", "e": "Solide", "comp": "Na3PO4", "g": 18.299489444244507, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "CAUSTIQUE ; hyperphosphatémie, hypocalcémie", "com": "Excel v0 appliquait 0,88 à la forme anhydre ; la valeur sourcée concerne le dodécahydrate. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 24243", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/24243", "pdf": false}]}, {"n": "Phosphate trisodique dodécahydraté (TSP nettoyant)", "e": "Solide", "comp": "Na3PO4·12H2O", "g": 7.892265316913912, "d": 0.9, "ml": 7.103038785222521, "rng": "0,85 – 1,00", "src": "Prayon, Prayphos TSP 12 TG", "tox": "CAUSTIQUE ; hyperphosphatémie, hypocalcémie", "com": "Absent de l'Excel v0. Le TSP vendu comme nettoyant est souvent le dodécahydrate : 7,9 mmol Na/g contre 18,3 pour l'anhydre (facteur 2,3).", "links": [{"l": "PubChem CID 61473", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/61473", "pdf": false}, {"l": "Prayon, Prayphos TSP 12 TG", "u": null, "pdf": true}]}, {"n": "Phosphate monosodique anhydre", "e": "Solide", "comp": "NaH2PO4", "g": 8.335000333400012, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Hyperphosphatémie, hypocalcémie", "com": "Excel v0 : 0,94 sans source. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 23672064", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23672064", "pdf": false}]}, {"n": "Phosphate monosodique monohydraté", "e": "Solide", "comp": "NaH2PO4·H2O", "g": 7.246849432209346, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Hyperphosphatémie, hypocalcémie", "com": "Absent de l'Excel v0. Forme des lavements Fleet (avec Na2HPO4·7H2O). Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 516949", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/516949", "pdf": false}, {"l": "Ori 2012, Arch Intern Med (lavements phosphatés)", "u": null, "pdf": true}]}, {"n": "Phosphate monosodique dihydraté", "e": "Solide", "comp": "NaH2PO4·2H2O", "g": 6.410009871415202, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Hyperphosphatémie, hypocalcémie", "com": "Absent de l'Excel v0. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 23673460", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23673460", "pdf": false}]}, {"n": "Phosphate disodique anhydre", "e": "Solide", "comp": "Na2HPO4", "g": 14.08877336094733, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Hyperphosphatémie, hypocalcémie", "com": "Excel v0 : 0,88 sans source. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 24203", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/24203", "pdf": false}]}, {"n": "Phosphate disodique heptahydraté", "e": "Solide", "comp": "Na2HPO4·7H2O", "g": 7.4609605240578665, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Hyperphosphatémie, hypocalcémie", "com": "Absent de l'Excel v0. Forme des lavements Fleet. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 6096963", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/6096963", "pdf": false}, {"l": "Ori 2012, Arch Intern Med (lavements phosphatés)", "u": null, "pdf": true}]}, {"n": "Phosphate disodique dodécahydraté", "e": "Solide", "comp": "Na2HPO4·12H2O", "g": 5.584455110753706, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Hyperphosphatémie, hypocalcémie", "com": "Absent de l'Excel v0. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 61456", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/61456", "pdf": false}]}, {"n": "Citrate trisodique anhydre", "e": "Solide", "comp": "Na3C6H5O7", "g": 11.624843064618629, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Alcalose métabolique", "com": "Excel v0 appliquait 0,95 à la forme anhydre ; la forme commerciale est le dihydrate. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 6224", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/6224", "pdf": false}]}, {"n": "Citrate trisodique dihydraté", "e": "Solide", "comp": "Na3C6H5O7·2H2O", "g": 10.200681405517887, "d": 0.95, "ml": 9.690647335241993, "rng": "0,75 – 1,10", "src": "Jungbunzlauer, trisodium citrate dihydrate", "tox": "Alcalose métabolique", "com": "Absent de l'Excel v0 (forme commerciale). Deux fiches Jungbunzlauer : 750–1 100 et 850–1 050 kg/m³.", "links": [{"l": "PubChem CID 71474", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/71474", "pdf": false}, {"l": "Jungbunzlauer, citrate (data packet)", "u": null, "pdf": true}, {"l": "Jungbunzlauer, citrate (product information)", "u": null, "pdf": true}]}, {"n": "Acétate de sodium anhydre", "e": "Solide", "comp": "CH3COONa", "g": 12.190067532974133, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Alcalose métabolique", "com": "Excel v0 : masse molaire exacte. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 517045", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/517045", "pdf": false}]}, {"n": "Acétate de sodium trihydraté (chaufferettes)", "e": "Solide", "comp": "CH3COONa·3H2O", "g": 7.348672462319682, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Alcalose métabolique", "com": "Absent de l'Excel v0. Forme courante (chaufferettes réutilisables). Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 23665404", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23665404", "pdf": false}]}, {"n": "Sulfate de sodium anhydre", "e": "Solide", "comp": "Na2SO4", "g": 14.080937227181842, "d": 1.28, "ml": 18.023599650792757, "rng": "1,04 – 1,40", "src": "Corechem ; NuGenTec", "tox": "Diarrhée osmotique (aggrave l'hypernatrémie)", "com": "Excel v0 : 1,28 dans la plage, mais ERREUR DE LIBELLÉ : il l'appelait « sel de Glauber », qui est le décahydrate. Corechem 87,25 lb/pi³ = 1,40 ; NuGenTec 8,7 lb/gal = 1,04.", "links": [{"l": "PubChem CID 24436", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/24436", "pdf": false}, {"l": "Corechem, sulfate de sodium", "u": null, "pdf": true}, {"l": "NuGenTec, sulfate de sodium", "u": null, "pdf": true}]}, {"n": "Sulfate de sodium décahydraté (sel de Glauber)", "e": "Solide", "comp": "Na2SO4·10H2O", "g": 6.207594370953425, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Diarrhée osmotique (aggrave l'hypernatrémie)", "com": "Absent de l'Excel v0. 6,2 mmol Na/g contre 14,1 pour l'anhydre. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 62649", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/62649", "pdf": false}]}, {"n": "Hydroxyde de sodium solide (perles, flocons)", "e": "Solide", "comp": "NaOH", "g": 25.001875140635548, "d": 1.15, "ml": 28.752156411730876, "rng": "1,1 – 1,2", "src": "Formosa (micro-perles) ; Alkamid (flocons)", "tox": "CAUSTIQUE MAJEUR : la lésion caustique domine", "com": "Excel v0 : 0,75 sous-estime d'environ 35 %. Les déboucheurs liquides sont des solutions : utiliser concentration × volume (OxyChem, tables de densité).", "links": [{"l": "PubChem CID 14798", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/14798", "pdf": false}, {"l": "Formosa, NaOH micro-perles", "u": null, "pdf": true}, {"l": "Alkamid, NaOH flocons", "u": null, "pdf": true}]}, {"n": "Nitrite de sodium", "e": "Solide", "comp": "NaNO2", "g": 14.49380389883325, "d": 1.26, "ml": 18.262192912529894, "rng": "1,23 – 1,29", "src": "Chemtrade, nitrite HP granulaire", "tox": "MÉTHÉMOGLOBINÉMIE : toxicité principale", "com": "Excel v0 : 1,26 valide (76,9–80,5 lb/pi³). La charge sodée est secondaire.", "links": [{"l": "PubChem CID 23668193", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23668193", "pdf": false}, {"l": "Chemtrade, nitrite de sodium", "u": null, "pdf": true}]}, {"n": "Fluorure de sodium", "e": "Solide", "comp": "NaF", "g": 23.816328474802322, "d": null, "ml": null, "rng": "non validée", "src": "—", "tox": "Hypocalcémie, hyperkaliémie, arythmies : toxicité principale", "com": "Excel v0 : 1,24 sans source fiable. Toxicité fluorée dominante. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 5235", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5235", "pdf": false}]}, {"n": "Benzoate de sodium", "e": "Solide", "comp": "C7H5NaO2", "g": 6.939384476596927, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "", "com": "Excel v0 : masse molaire exacte. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 517055", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/517055", "pdf": false}]}, {"n": "Métabisulfite de sodium", "e": "Solide", "comp": "Na2S2O5", "g": 10.521055261842763, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Bronchospasme", "com": "Excel v0 : masse molaire exacte. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 656671", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/656671", "pdf": false}]}, {"n": "Glutamate monosodique anhydre", "e": "Solide", "comp": "C5H8NNaO4", "g": 5.913240929088415, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "", "com": "La forme commerciale est le monohydrate (ligne suivante). FAO 1,62 = masse volumique réelle (cristal), pas apparente. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 23672308", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23672308", "pdf": false}]}, {"n": "Glutamate monosodique monohydraté (MSG commercial)", "e": "Solide", "comp": "C5H8NNaO4·H2O", "g": 5.343964259567032, "d": 0.81, "ml": 4.328611050249296, "rng": "0,73 – 0,81", "src": "USDA FDC Branded (17 produits : 1/4 c. à thé = 1 g ; valeurs d'étiquette arrondies)", "tox": "", "com": "Absent de l'Excel v0. 0,81 g/mL d'après les portions d'étiquette USDA (arrondies). 5,3 mmol Na/g, soit 3 fois moins que le sel.", "links": [{"l": "PubChem CID 23689119", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23689119", "pdf": false}, {"l": "USDA FDC (API), portions : MSG, sels casher, gros sels", "u": null, "pdf": true}]}, {"n": "Borax (tétraborate de sodium décahydraté)", "e": "Solide", "comp": "Na2B4O7·10H2O", "g": 5.24434724920876, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Toxicité borique", "com": "Absent de l'Excel v0. Produit domestique (20 Mule Team). Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 16211214", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/16211214", "pdf": false}]}, {"n": "Percarbonate de sodium (javellisant oxygéné)", "e": "Solide", "comp": "2Na2CO3·3H2O2", "g": 12.738163857370779, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Caustique ; libère du peroxyde d'hydrogène", "com": "Absent de l'Excel v0. Javel oxygénée (OxiClean et autres) : 12,7 mmol Na/g. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 159762", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/159762", "pdf": false}]}, {"n": "Eau de Javel ordinaire (NaOCl 5,25 % + NaCl 4 %)", "e": "Liquide", "comp": "NaOCl 5,25 % + NaCl 4 % + Na2CO3 0,2 % (p/p)", "g": 1.4274782787503384, "d": 1.08, "ml": 1.5416765410503657, "rng": "1,02 – 1,10 (hypothèse)", "src": "Slaughter 2019 (composition Clorox) ; Racioppi 1994 ; FDS La Parisienne (1,018 kg/L)", "tox": "Irritant/caustique ; acidose hyperchlorémique", "com": "Excel v0 : 0,672 mmol/g ne comptait que le NaOCl à 5 %. Avec le NaCl et le Na2CO3 : 1,43 mmol/g, soit environ 2,1 fois plus. Masse volumique 1,08 = hypothèse ; la FDS La Parisienne indique 1,018 (À VÉRIFIER). L'étiquette ne donne pas le sodium.", "links": [{"l": "PubChem CID 23665760", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23665760", "pdf": false}, {"l": "Slaughter 2019, Clin Toxicol (Javel)", "u": "https://doi.org/10.1080/15563650.2018.1543889", "pdf": false}, {"l": "Racioppi 1994, Food Chem Toxicol (Javel)", "u": null, "pdf": true}, {"l": "FDS La Parisienne, Javel concentrée", "u": null, "pdf": true}]}, {"n": "Eau de Javel concentrée (hypothèse NaOCl 7 % + NaCl équimolaire)", "e": "Liquide", "comp": "NaOCl 7 % + NaCl équimolaire (p/p), HYPOTHÈSE", "g": 1.8807345611843254, "d": 1.1, "ml": 2.068808017302758, "rng": "hypothèse", "src": "FDS La Parisienne (NaOCl 3–7 %) ; Racioppi 1994 (3,15–10,5 %)", "tox": "Caustique", "com": "Concentration exacte gardée secrète par le fabricant (FDS : NaOCl 3–7 %). Borne haute retenue pour le triage ; NaCl supposé équimolaire (produit de fabrication du NaOCl).", "links": [{"l": "PubChem CID 23665760", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23665760", "pdf": false}, {"l": "FDS La Parisienne, Javel concentrée", "u": null, "pdf": true}, {"l": "Racioppi 1994, Food Chem Toxicol (Javel)", "u": null, "pdf": true}]}, {"n": "Sauce soya Kikkoman ordinaire (960 mg Na/15 mL)", "e": "Liquide", "comp": "Étiquette : Na 960 mg par 15 mL", "g": 2.5824182767528807, "d": 1.078, "ml": 2.7838469023396057, "rng": "hypothèse (soya générique)", "src": "Étiquette Kikkoman (960 mg par 1 c. à soupe de 15 mL), fournie par l'utilisateur ; Kikkoman USA, Nutrition Facts", "tox": "", "com": "Ajoutée en v2.1 : sauce très consommée. 2,78 mmol Na/mL, environ 8 % de plus que la sauce générique du FCEN. Masse volumique inconnue : 1,078 (FCEN, générique) sert seulement si la quantité est saisie en grammes.", "links": [{"l": "Kikkoman USA, Soy Sauce (960 mg / 15 mL)", "u": "https://kikkomanusa.com/foodservice/products/soy-sauce/", "pdf": false}]}, {"n": "Sauce soya Kikkoman réduite en sodium (590 mg Na/15 mL)", "e": "Liquide", "comp": "Étiquette : Na 590 mg par 15 mL", "g": 1.5871112325877081, "d": 1.078, "ml": 1.7109059087295495, "rng": "hypothèse (soya générique)", "src": "Kikkoman USA, Less Sodium Soy Sauce, Nutrition Facts", "tox": "", "com": "Ajoutée en v2.1. Environ 38 % de sodium de moins que la Kikkoman ordinaire.", "links": [{"l": "Kikkoman USA, Less Sodium Soy Sauce (590 mg / 15 mL)", "u": "https://kikkomanusa.com/foodservice/products/less-sodium-soy-sauce/", "pdf": false}]}, {"n": "Sauce soya shoyu générique (FCEN, ≈ 890 mg Na/15 mL)", "e": "Liquide", "comp": "Na 5 493 mg/100 g", "g": 2.389323599148665, "d": 1.078, "ml": 2.575690839882261, "rng": "1,078 – 1,12", "src": "Santé Canada FCEN 3403 ; FAO-INFOODS v2 (1,12)", "tox": "", "com": "Excel v0 : absente. 2,39 mmol/g, soit 2,58 mmol/mL. Sert au cas de Carlberg 2013 (onglet Cas tests). FAO-INFOODS : 1,12 g/mL.", "links": [{"l": "Santé Canada FCEN 3403, profil nutritionnel (sodium)", "u": "https://food-nutrition.canada.ca/cnf-fce/report-rapport?id=3403&lang=fre", "pdf": false}, {"l": "Santé Canada FCEN 3403, sauce soya shoyu (portions)", "u": "https://food-nutrition.canada.ca/cnf-fce/serving-portion?id=3403", "pdf": false}, {"l": "FAO-INFOODS 2012, Density Database v2.0", "u": "https://www.fao.org/infoods/infoods/tables-and-databases/faoinfoods-databases/en/", "pdf": false}, {"l": "Carlberg 2013, J Emerg Med (soya)", "u": "https://doi.org/10.1016/j.jemermed.2012.11.109", "pdf": false}]}, {"n": "Sauce soya tamari (FCEN, ≈ 1 020 mg Na/15 mL)", "e": "Liquide", "comp": "Na 5 586 mg/100 g", "g": 2.4297763744482874, "d": 1.216, "ml": 2.9546080713291176, "rng": "—", "src": "Santé Canada FCEN 3329", "tox": "", "com": "Masse volumique du FCEN (1,216) : le tamari est plus dense, d'où plus de Na par mL.", "links": [{"l": "Santé Canada FCEN 3329, tamari (sodium)", "u": "https://food-nutrition.canada.ca/cnf-fce/report-rapport?id=3329&lang=fre", "pdf": false}]}, {"n": "Sauce soya aux protéines hydrolysées (FCEN, ≈ 1 000 mg Na/15 mL)", "e": "Liquide", "comp": "Na 6 820 mg/100 g", "g": 2.9665368553056424, "d": 0.981, "ml": 2.910172655054835, "rng": "—", "src": "Santé Canada FCEN 3330", "tox": "", "com": "Masse volumique du FCEN (0,981), plutôt basse pour une sauce salée : à vérifier.", "links": [{"l": "Santé Canada FCEN 3330, soya aux protéines hydrolysées (sodium)", "u": "https://food-nutrition.canada.ca/cnf-fce/report-rapport?id=3330&lang=fre", "pdf": false}]}, {"n": "Sauce soya réduite en sodium (FCEN, ≈ 580 mg Na/15 mL)", "e": "Liquide", "comp": "Na 3 598 mg/100 g", "g": 1.565043930409047, "d": 1.078, "ml": 1.6871173569809528, "rng": "—", "src": "Santé Canada FCEN 3416", "tox": "", "com": "Masse volumique reprise de la sauce ordinaire (3403).", "links": [{"l": "Santé Canada FCEN 3416, soya réduite en sodium (sodium)", "u": "https://food-nutrition.canada.ca/cnf-fce/report-rapport?id=3416&lang=fre", "pdf": false}]}, {"n": "Eau de mer (océan ouvert, salinité 35)", "e": "Liquide", "comp": "Sel marin 35,165 g/kg × Na 30,66 % = 10,78 g Na/kg", "g": 0.4689674394668584, "d": 1.026, "ml": 0.48116059289299673, "rng": "1,023 – 1,028", "src": "TEOS-10 (IOC 2010), tableau D.3 (Millero 2008) ; Ellis 1997", "tox": "Valeur prudente pour l'Atlantique. Le golfe et l'estuaire du Saint-Laurent sont moins salés (voir ligne suivante).", "com": "Le fichier Validation la notait « À SOURCER » ; sourcée en v2 (TEOS-10). Na = 30,66 % de la masse du sel marin, proportion constante ; seule la salinité varie. ≈ 481 mmol/L.", "links": [{"l": "TEOS-10 Manual (IOC 2010), tableau D.3", "u": "https://www.teos-10.org/pubs/TEOS-10_Manual.pdf", "pdf": false}, {"l": "Ellis 1997, West J Med (eau de mer)", "u": null, "pdf": true}]}, {"n": "Eau de mer, golfe du Saint-Laurent (salinité 32)", "e": "Liquide", "comp": "Sel marin 32 × 1,00471 g/kg × Na 30,66 %", "g": 0.42877023036969913, "d": 1.024, "ml": 0.43906071589857193, "rng": "—", "src": "Galbraith 2024 (MPO, rapport 378) : surface 2022-2023, golfe 27,3 – 31,7 ; estuaire 23,4 – 28,5 ; TEOS-10", "tox": "Borne haute de la surface du golfe. Estuaire et embouchures : encore moins de sodium.", "com": "Ajoutée en v2. Salinité du plateau néo-écossais et de la baie de Fundy : pas encore sourcée (utiliser la ligne « salinité 35 », prudente).", "links": [{"l": "Galbraith 2024, MPO rapport 378 (golfe du Saint-Laurent)", "u": null, "pdf": true}, {"l": "TEOS-10 Manual (IOC 2010), tableau D.3", "u": "https://www.teos-10.org/pubs/TEOS-10_Manual.pdf", "pdf": false}]}, {"n": "Solution de NaCl 0,9 % (salin physiologique)", "e": "Liquide", "comp": "9 g NaCl/L (p/v)", "g": 0.15323791719022958, "d": 1.005, "ml": 0.1540041067761807, "rng": "—", "src": "Définition (p/v)", "tox": "", "com": "154 mmol/L.", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}]}, {"n": "Solution de NaCl 3 %", "e": "Liquide", "comp": "30 g NaCl/L (p/v)", "g": 0.503281394693401, "d": 1.02, "ml": 0.513347022587269, "rng": "masse volumique approx.", "src": "Définition (p/v)", "tox": "", "com": "513 mmol/L.", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}]}, {"n": "Solution de NaCl 23,4 %", "e": "Liquide", "comp": "234 g NaCl/L (p/v)", "g": 3.422313483915127, "d": 1.17, "ml": 4.0041067761806985, "rng": "masse volumique approx.", "src": "Définition (p/v)", "tox": "", "com": "4 004 mmol/L (4 mmol/mL).", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}]}, {"n": "Bicarbonate de sodium 8,4 % (injectable)", "e": "Liquide", "comp": "84 g NaHCO3/L (p/v)", "g": 0.9433288457832526, "d": 1.06, "ml": 0.9999285765302478, "rng": "masse volumique approx.", "src": "Définition (p/v)", "tox": "Alcalose métabolique", "com": "1 mmol/mL.", "links": [{"l": "PubChem CID 516892", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/516892", "pdf": false}]}, {"n": "Lavement phosphate de sodium adulte (type Fleet, 19 g + 7 g par 118 mL)", "e": "Liquide", "comp": "NaH2PO4·H2O 19 g + Na2HPO4·7H2O 7 g par 118 mL", "g": 1.463149945149327, "d": 1.1, "ml": 1.60946493966426, "rng": "masse volumique approx.", "src": "Composition d'étiquette Fleet (À CONFIRMER)", "tox": "Hyperphosphatémie, hypocalcémie", "com": "Composition d'étiquette à confirmer sur un emballage canadien actuel. La toxicité phosphatée domine (Ori 2012 ; Martin 1987).", "links": [{"l": "Ori 2012, Arch Intern Med (lavements phosphatés)", "u": null, "pdf": true}, {"l": "Martin 1987, JAMA (lavement phosphaté)", "u": null, "pdf": true}]}], "online": true};
+const D = {"version": "v2.2 (2026-11-27)", "units": [{"n": "g", "t": "Masse", "f": 1}, {"n": "mg", "t": "Masse", "f": 0.001}, {"n": "kg", "t": "Masse", "f": 1000}, {"n": "mL", "t": "Volume", "f": 1}, {"n": "L", "t": "Volume", "f": 1000}, {"n": "c. à thé (5 mL)", "t": "Volume", "f": 5}, {"n": "c. à soupe (15 mL)", "t": "Volume", "f": 15}, {"n": "tasse (250 mL)", "t": "Volume", "f": 250}, {"n": "portion(s)", "t": "Portion", "f": 1}], "ect": [{"n": "Homme adulte", "f": 0.6, "src": "Adrogué & Madias, NEJM 2000"}, {"n": "Femme adulte", "f": 0.5, "src": "Adrogué & Madias, NEJM 2000"}, {"n": "Homme âgé (65 ans et plus)", "f": 0.5, "src": "Adrogué & Madias, NEJM 2000"}, {"n": "Femme âgée (65 ans et plus)", "f": 0.45, "src": "Adrogué & Madias, NEJM 2000"}, {"n": "Enfant (6 mois à 17 ans)", "f": 0.6, "src": "Adrogué & Madias, NEJM 2000 ; Friis-Hansen 1961, tableau I : 6–12 mois 0,60 ; 1–15 ans 0,57–0,64"}, {"n": "Nourrisson (moins de 6 mois)", "f": 0.7, "src": "Friis-Hansen, Pediatrics 1961, tableau I : naissance 0,78 ; 1–30 j 0,74 ; 1–3 mois 0,72 ; 3–6 mois 0,70 (0,7 = prudent)"}], "simple": ["Sel de table (chlorure de sodium)", "Gros sel ou sel casher", "Sel de rue (sel de déglaçage, halite)", "Bicarbonate de sodium (bicarbonate de soude)", "Sauce soya Kikkoman ordinaire (960 mg Na/15 mL)", "Sauce soya shoyu générique (FCEN, ≈ 890 mg Na/15 mL)", "Eau de mer (océan ouvert, salinité 35)", "Eau de Javel ordinaire (NaOCl 5,25 % + NaCl 4 %)"], "subs": [{"n": "Sel de table (chlorure de sodium)", "e": "Solide", "comp": "NaCl", "mm": 58.44, "nn": 1, "g": 17.111567419575632, "d": 1.22, "ml": 20.87611225188227, "rng": "1,14 – 1,38", "src": "Santé Canada FCEN 214 (5 mL = 6,1 g) ; USDA FDC 173468 ; FAO-INFOODS v2 ; Campbell 2017", "tox": "", "com": "Excel v0 : 1,14 = valeur basse (Campbell 2017 : 5,7 g par c. à thé) ; corrigé à 1,22 (FCEN : 6,1 g par c. à thé ; USDA : 6 g). FAO-INFOODS : table 1,217 ; sel fin 1,38 ; granulé 1,28. 1 g de NaCl = 17,1 mmol = 393 mg de Na.", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}, {"l": "Santé Canada FCEN 214, sel de table (portions)", "u": "https://food-nutrition.canada.ca/cnf-fce/serving-portion?id=214", "pdf": false}, {"l": "USDA FDC 173468, sel de table (mesures)", "u": null, "pdf": true}, {"l": "FAO-INFOODS 2012, Density Database v2.0", "u": "https://www.fao.org/infoods/infoods/tables-and-databases/faoinfoods-databases/en/", "pdf": false}, {"l": "Campbell 2017, Nutrients", "u": "https://doi.org/10.3390/nu9070648", "pdf": false}]}, {"n": "Gros sel ou sel casher", "e": "Solide", "comp": "NaCl", "mm": 58.44, "nn": 1, "g": 17.111567419575632, "d": 1, "ml": 17.111567419575632, "rng": "0,56 – 1,22", "src": "USDA FDC Branded (46 sels casher : médiane 0,97 g/mL) ; Morton et Windsor casher 0,96 ; Diamond Crystal 0,56 ; Codex CXS 150 (≥ 97 % NaCl)", "tox": "NaCl presque pur : seule la forme des cristaux change le poids par cuillère.", "com": "Absent de l'Excel v0. Valeur de 1,0 g/mL retenue par l'utilisateur (2026-11-27). Le gros sel n'est pas dilué (Codex : ≥ 97 % NaCl ; étiquettes ≈ 400 mg Na/g) : la variabilité vient de la forme des cristaux (Diamond Crystal, en flocons, est le plus léger : 0,56). Pour une marque précise, saisir la masse si possible.", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}, {"l": "USDA FDC (API), portions : MSG, sels casher, gros sels", "u": null, "pdf": true}, {"l": "Morton Coarse Kosher Salt, page produit", "u": null, "pdf": true}, {"l": "Open Food Facts, Windsor Kosher Salt", "u": "https://world.openfoodfacts.org/product/0066010070372", "pdf": false}, {"l": "Codex CXS 150-1985, sel de qualité alimentaire", "u": null, "pdf": true}]}, {"n": "Fleur de sel, sel gris (saisir la masse)", "e": "Solide", "comp": "NaCl", "mm": 58.44, "nn": 1, "g": 17.111567419575632, "d": null, "ml": null, "rng": "non validée", "src": "—", "tox": "Cristaux irréguliers ou humides : saisir la masse.", "com": "Masse volumique non validée : la valeur Maldon (1,22, myfooddata) est douteuse. Le sel gris est humide, donc un peu moins riche en Na par gramme ; le calcul à 100 % NaCl reste prudent.", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}, {"l": "USDA Branded (myfooddata) : Morton, Diamond Crystal, Maldon", "u": null, "pdf": true}, {"l": "Codex CXS 150-1985, sel de qualité alimentaire", "u": null, "pdf": true}]}, {"n": "Sel de rue (sel de déglaçage, halite)", "e": "Solide", "comp": "NaCl (≥ 90–95 %)", "mm": 58.44, "nn": 1, "g": 17.111567419575632, "d": 1.2, "ml": 20.533880903490758, "rng": "1,15 – 1,20 (vrac)", "src": "Compass Minerals Safe Step 3300, Goderich ON (NaCl ≥ 95 %, 72 lb/pi³ = 1,15) ; Thawrox 6 (NaCl ≥ 90 %, ≈ 1 200 kg/m³) ; FDS Compass (Sifto)", "tox": "Calcul prudent à 100 % NaCl. Mélanges possibles (CaCl2, MgCl2, KCl, sable) : lire l'étiquette ; ferrocyanure anti-agglomérant en traces.", "com": "Ajouté en v2. Fiches Cargill (70–80 lb/pi³ = 1,12–1,28) non téléchargeables (403). Sika : mélange NaCl et silice. Les mélanges avec CaCl2 ou MgCl2 contiennent moins de Na : 100 % NaCl est donc prudent.", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}, {"l": "Compass Minerals Safe Step 3300 (Goderich)", "u": null, "pdf": true}, {"l": "Compass Minerals UK, Thawrox 6", "u": null, "pdf": true}, {"l": "FDS Compass Minerals NaCl (Sifto)", "u": null, "pdf": true}, {"l": "FDS Sika Ice Melting Products", "u": null, "pdf": true}]}, {"n": "Bloc de sel compressé (pierre à lécher pour animaux)", "e": "Solide", "comp": "NaCl", "mm": 58.44, "nn": 1, "g": 17.111567419575632, "d": 2.17, "ml": 37.13210130047912, "rng": "≤ 2,165 (cristal pur)", "src": "NIST SRM 919b, FDS NaCl (masse volumique 2,165 g/mL) ; FDS Compass (sels pour animaux)", "tox": "Situation rare. Volume = dimensions du morceau (1 cm³ = 1 mL). Blocs minéralisés : environ 95 % NaCl ; valeur prudente.", "com": "Ajouté en v2 à la demande de l'utilisateur. 2,17 = masse volumique du cristal de NaCl (borne haute) ; un bloc pressé est un peu moins dense.", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}, {"l": "NIST SRM 919b, FDS NaCl (2,165 g/mL)", "u": null, "pdf": true}, {"l": "FDS Compass Minerals NaCl (Sifto)", "u": null, "pdf": true}]}, {"n": "Bicarbonate de sodium (bicarbonate de soude)", "e": "Solide", "comp": "NaHCO3", "mm": 84.006, "nn": 1, "g": 11.903911625360093, "d": 0.94, "ml": 11.189676927838487, "rng": "0,92 – 0,96", "src": "Santé Canada FCEN 4005 (5 mL = 4,7 g) ; USDA FDC 175040 ; POISINDEX", "tox": "Alcalose métabolique, hypokaliémie, hypocalcémie", "com": "Excel v0 : 1,06 surestime d'environ 13 % ; corrigé à 0,94. USDA : 4,6 g par c. à thé ; POISINDEX : 4,8 g. 1 c. à thé ≈ 56 mmol Na. Toxicité acide-base souvent au premier plan (Al-Abri 2014).", "links": [{"l": "PubChem CID 516892", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/516892", "pdf": false}, {"l": "Santé Canada FCEN 4005, bicarbonate de soude (portions)", "u": "https://food-nutrition.canada.ca/cnf-fce/serving-portion?id=4005", "pdf": false}, {"l": "USDA FDC 175040, bicarbonate (mesures)", "u": null, "pdf": true}, {"l": "POISINDEX, bicarbonate de sodium", "u": null, "pdf": true}, {"l": "TOXINZ, bicarbonate de sodium", "u": null, "pdf": true}]}, {"n": "Carbonate de sodium anhydre, dense", "e": "Solide", "comp": "Na2CO3", "mm": 105.988, "nn": 2, "g": 18.870060761595653, "d": 1.04, "ml": 19.62486319205948, "rng": "1,00 – 1,10", "src": "Tata Chemicals, fiche technique soda ash dense", "tox": "CAUSTIQUE (pH ≈ 11,5)", "com": "Excel v0 : 1,04 correct. Les « cristaux de soude » du commerce peuvent être anhydres (soude à laver en poudre) ou décahydratés : vérifier l'étiquette.", "links": [{"l": "PubChem CID 10340", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/10340", "pdf": false}, {"l": "Tata Chemicals, carbonate dense", "u": null, "pdf": true}]}, {"n": "Carbonate de sodium anhydre, léger", "e": "Solide", "comp": "Na2CO3", "mm": 105.988, "nn": 2, "g": 18.870060761595653, "d": 0.64, "ml": 12.076838887421218, "rng": "0,55 – 0,72", "src": "Tata Chemicals, fiche technique soda ash light", "tox": "CAUSTIQUE (pH ≈ 11,5)", "com": "Excel v0 : 0,80 trop élevé ; valeur centrale de la fiche 0,64.", "links": [{"l": "PubChem CID 10340", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/10340", "pdf": false}, {"l": "Tata Chemicals, carbonate léger", "u": null, "pdf": true}]}, {"n": "Carbonate de sodium monohydraté", "e": "Solide", "comp": "Na2CO3·H2O", "mm": 124.003, "nn": 2, "g": 16.128642048982684, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "CAUSTIQUE", "com": "Absent de l'Excel v0. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 2735133", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/2735133", "pdf": false}]}, {"n": "Carbonate de sodium décahydraté (cristaux de soude)", "e": "Solide", "comp": "Na2CO3·10H2O", "mm": 286.138, "nn": 2, "g": 6.989634372225989, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "CAUSTIQUE", "com": "Excel v0 : masse molaire exacte, masse volumique vide. 7,0 mmol Na/g contre 18,9 pour l'anhydre. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 151402", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/151402", "pdf": false}]}, {"n": "Phosphate trisodique anhydre", "e": "Solide", "comp": "Na3PO4", "mm": 163.939, "nn": 3, "g": 18.299489444244507, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "CAUSTIQUE ; hyperphosphatémie, hypocalcémie", "com": "Excel v0 appliquait 0,88 à la forme anhydre ; la valeur sourcée concerne le dodécahydrate. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 24243", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/24243", "pdf": false}]}, {"n": "Phosphate trisodique dodécahydraté (TSP nettoyant)", "e": "Solide", "comp": "Na3PO4·12H2O", "mm": 380.119, "nn": 3, "g": 7.892265316913912, "d": 0.9, "ml": 7.103038785222521, "rng": "0,85 – 1,00", "src": "Prayon, Prayphos TSP 12 TG", "tox": "CAUSTIQUE ; hyperphosphatémie, hypocalcémie", "com": "Absent de l'Excel v0. Le TSP vendu comme nettoyant est souvent le dodécahydrate : 7,9 mmol Na/g contre 18,3 pour l'anhydre (facteur 2,3).", "links": [{"l": "PubChem CID 61473", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/61473", "pdf": false}, {"l": "Prayon, Prayphos TSP 12 TG", "u": null, "pdf": true}]}, {"n": "Phosphate monosodique anhydre", "e": "Solide", "comp": "NaH2PO4", "mm": 119.976, "nn": 1, "g": 8.335000333400012, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Hyperphosphatémie, hypocalcémie", "com": "Excel v0 : 0,94 sans source. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 23672064", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23672064", "pdf": false}]}, {"n": "Phosphate monosodique monohydraté", "e": "Solide", "comp": "NaH2PO4·H2O", "mm": 137.991, "nn": 1, "g": 7.246849432209346, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Hyperphosphatémie, hypocalcémie", "com": "Absent de l'Excel v0. Forme des lavements Fleet (avec Na2HPO4·7H2O). Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 516949", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/516949", "pdf": false}, {"l": "Ori 2012, Arch Intern Med (lavements phosphatés)", "u": null, "pdf": true}]}, {"n": "Phosphate monosodique dihydraté", "e": "Solide", "comp": "NaH2PO4·2H2O", "mm": 156.006, "nn": 1, "g": 6.410009871415202, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Hyperphosphatémie, hypocalcémie", "com": "Absent de l'Excel v0. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 23673460", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23673460", "pdf": false}]}, {"n": "Phosphate disodique anhydre", "e": "Solide", "comp": "Na2HPO4", "mm": 141.957, "nn": 2, "g": 14.08877336094733, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Hyperphosphatémie, hypocalcémie", "com": "Excel v0 : 0,88 sans source. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 24203", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/24203", "pdf": false}]}, {"n": "Phosphate disodique heptahydraté", "e": "Solide", "comp": "Na2HPO4·7H2O", "mm": 268.062, "nn": 2, "g": 7.4609605240578665, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Hyperphosphatémie, hypocalcémie", "com": "Absent de l'Excel v0. Forme des lavements Fleet. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 6096963", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/6096963", "pdf": false}, {"l": "Ori 2012, Arch Intern Med (lavements phosphatés)", "u": null, "pdf": true}]}, {"n": "Phosphate disodique dodécahydraté", "e": "Solide", "comp": "Na2HPO4·12H2O", "mm": 358.137, "nn": 2, "g": 5.584455110753706, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Hyperphosphatémie, hypocalcémie", "com": "Absent de l'Excel v0. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 61456", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/61456", "pdf": false}]}, {"n": "Citrate trisodique anhydre", "e": "Solide", "comp": "Na3C6H5O7", "mm": 258.068, "nn": 3, "g": 11.624843064618629, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Alcalose métabolique", "com": "Excel v0 appliquait 0,95 à la forme anhydre ; la forme commerciale est le dihydrate. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 6224", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/6224", "pdf": false}]}, {"n": "Citrate trisodique dihydraté", "e": "Solide", "comp": "Na3C6H5O7·2H2O", "mm": 294.098, "nn": 3, "g": 10.200681405517887, "d": 0.95, "ml": 9.690647335241993, "rng": "0,75 – 1,10", "src": "Jungbunzlauer, trisodium citrate dihydrate", "tox": "Alcalose métabolique", "com": "Absent de l'Excel v0 (forme commerciale). Deux fiches Jungbunzlauer : 750–1 100 et 850–1 050 kg/m³.", "links": [{"l": "PubChem CID 71474", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/71474", "pdf": false}, {"l": "Jungbunzlauer, citrate (data packet)", "u": null, "pdf": true}, {"l": "Jungbunzlauer, citrate (product information)", "u": null, "pdf": true}]}, {"n": "Acétate de sodium anhydre", "e": "Solide", "comp": "CH3COONa", "mm": 82.034, "nn": 1, "g": 12.190067532974133, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Alcalose métabolique", "com": "Excel v0 : masse molaire exacte. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 517045", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/517045", "pdf": false}]}, {"n": "Acétate de sodium trihydraté (chaufferettes)", "e": "Solide", "comp": "CH3COONa·3H2O", "mm": 136.079, "nn": 1, "g": 7.348672462319682, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Alcalose métabolique", "com": "Absent de l'Excel v0. Forme courante (chaufferettes réutilisables). Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 23665404", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23665404", "pdf": false}]}, {"n": "Sulfate de sodium anhydre", "e": "Solide", "comp": "Na2SO4", "mm": 142.036, "nn": 2, "g": 14.080937227181842, "d": 1.28, "ml": 18.023599650792757, "rng": "1,04 – 1,40", "src": "Corechem ; NuGenTec", "tox": "Diarrhée osmotique (aggrave l'hypernatrémie)", "com": "Excel v0 : 1,28 dans la plage, mais ERREUR DE LIBELLÉ : il l'appelait « sel de Glauber », qui est le décahydrate. Corechem 87,25 lb/pi³ = 1,40 ; NuGenTec 8,7 lb/gal = 1,04.", "links": [{"l": "PubChem CID 24436", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/24436", "pdf": false}, {"l": "Corechem, sulfate de sodium", "u": null, "pdf": true}, {"l": "NuGenTec, sulfate de sodium", "u": null, "pdf": true}]}, {"n": "Sulfate de sodium décahydraté (sel de Glauber)", "e": "Solide", "comp": "Na2SO4·10H2O", "mm": 322.186, "nn": 2, "g": 6.207594370953425, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Diarrhée osmotique (aggrave l'hypernatrémie)", "com": "Absent de l'Excel v0. 6,2 mmol Na/g contre 14,1 pour l'anhydre. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 62649", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/62649", "pdf": false}]}, {"n": "Hydroxyde de sodium solide (perles, flocons)", "e": "Solide", "comp": "NaOH", "mm": 39.997, "nn": 1, "g": 25.001875140635548, "d": 1.15, "ml": 28.752156411730876, "rng": "1,1 – 1,2", "src": "Formosa (micro-perles) ; Alkamid (flocons)", "tox": "CAUSTIQUE MAJEUR : la lésion caustique domine", "com": "Excel v0 : 0,75 sous-estime d'environ 35 %. Les déboucheurs liquides sont des solutions : utiliser concentration × volume (OxyChem, tables de densité).", "links": [{"l": "PubChem CID 14798", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/14798", "pdf": false}, {"l": "Formosa, NaOH micro-perles", "u": null, "pdf": true}, {"l": "Alkamid, NaOH flocons", "u": null, "pdf": true}]}, {"n": "Nitrite de sodium", "e": "Solide", "comp": "NaNO2", "mm": 68.995, "nn": 1, "g": 14.49380389883325, "d": 1.26, "ml": 18.262192912529894, "rng": "1,23 – 1,29", "src": "Chemtrade, nitrite HP granulaire", "tox": "MÉTHÉMOGLOBINÉMIE : toxicité principale", "com": "Excel v0 : 1,26 valide (76,9–80,5 lb/pi³). La charge sodée est secondaire.", "links": [{"l": "PubChem CID 23668193", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23668193", "pdf": false}, {"l": "Chemtrade, nitrite de sodium", "u": null, "pdf": true}]}, {"n": "Fluorure de sodium", "e": "Solide", "comp": "NaF", "mm": 41.988, "nn": 1, "g": 23.816328474802322, "d": null, "ml": null, "rng": "non validée", "src": "—", "tox": "Hypocalcémie, hyperkaliémie, arythmies : toxicité principale", "com": "Excel v0 : 1,24 sans source fiable. Toxicité fluorée dominante. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 5235", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5235", "pdf": false}]}, {"n": "Benzoate de sodium", "e": "Solide", "comp": "C7H5NaO2", "mm": 144.105, "nn": 1, "g": 6.939384476596927, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "", "com": "Excel v0 : masse molaire exacte. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 517055", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/517055", "pdf": false}]}, {"n": "Métabisulfite de sodium", "e": "Solide", "comp": "Na2S2O5", "mm": 190.095, "nn": 2, "g": 10.521055261842763, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Bronchospasme", "com": "Excel v0 : masse molaire exacte. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 656671", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/656671", "pdf": false}]}, {"n": "Glutamate monosodique anhydre", "e": "Solide", "comp": "C5H8NNaO4", "mm": 169.112, "nn": 1, "g": 5.913240929088415, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "", "com": "La forme commerciale est le monohydrate (ligne suivante). FAO 1,62 = masse volumique réelle (cristal), pas apparente. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 23672308", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23672308", "pdf": false}]}, {"n": "Glutamate monosodique monohydraté (MSG commercial)", "e": "Solide", "comp": "C5H8NNaO4·H2O", "mm": 187.127, "nn": 1, "g": 5.343964259567032, "d": 0.81, "ml": 4.328611050249296, "rng": "0,73 – 0,81", "src": "USDA FDC Branded (17 produits : 1/4 c. à thé = 1 g ; valeurs d'étiquette arrondies)", "tox": "", "com": "Absent de l'Excel v0. 0,81 g/mL d'après les portions d'étiquette USDA (arrondies). 5,3 mmol Na/g, soit 3 fois moins que le sel.", "links": [{"l": "PubChem CID 23689119", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23689119", "pdf": false}, {"l": "USDA FDC (API), portions : MSG, sels casher, gros sels", "u": null, "pdf": true}]}, {"n": "Borax (tétraborate de sodium décahydraté)", "e": "Solide", "comp": "Na2B4O7·10H2O", "mm": 381.363, "nn": 2, "g": 5.24434724920876, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Toxicité borique", "com": "Absent de l'Excel v0. Produit domestique (20 Mule Team). Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 16211214", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/16211214", "pdf": false}]}, {"n": "Percarbonate de sodium (javellisant oxygéné)", "e": "Solide", "comp": "2Na2CO3·3H2O2", "mm": 314.017, "nn": 4, "g": 12.738163857370779, "d": null, "ml": null, "rng": "non trouvée", "src": "—", "tox": "Caustique ; libère du peroxyde d'hydrogène", "com": "Absent de l'Excel v0. Javel oxygénée (OxiClean et autres) : 12,7 mmol Na/g. Masse volumique apparente sans source fiable : le calculateur exige la masse.", "links": [{"l": "PubChem CID 159762", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/159762", "pdf": false}]}, {"n": "Eau de Javel ordinaire (NaOCl 5,25 % + NaCl 4 %)", "e": "Liquide", "comp": "NaOCl 5,25 % + NaCl 4 % + Na2CO3 0,2 % (p/p)", "mm": null, "nn": null, "g": 1.4274782787503384, "d": 1.08, "ml": 1.5416765410503657, "rng": "1,02 – 1,10 (hypothèse)", "src": "Slaughter 2019 (composition Clorox) ; Racioppi 1994 ; FDS La Parisienne (1,018 kg/L)", "tox": "Irritant/caustique ; acidose hyperchlorémique", "com": "Excel v0 : 0,672 mmol/g ne comptait que le NaOCl à 5 %. Avec le NaCl et le Na2CO3 : 1,43 mmol/g, soit environ 2,1 fois plus. Masse volumique 1,08 = hypothèse ; la FDS La Parisienne indique 1,018 (À VÉRIFIER). L'étiquette ne donne pas le sodium.", "links": [{"l": "PubChem CID 23665760", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23665760", "pdf": false}, {"l": "Slaughter 2019, Clin Toxicol (Javel)", "u": "https://doi.org/10.1080/15563650.2018.1543889", "pdf": false}, {"l": "Racioppi 1994, Food Chem Toxicol (Javel)", "u": null, "pdf": true}, {"l": "FDS La Parisienne, Javel concentrée", "u": null, "pdf": true}]}, {"n": "Eau de Javel concentrée (hypothèse NaOCl 7 % + NaCl équimolaire)", "e": "Liquide", "comp": "NaOCl 7 % + NaCl équimolaire (p/p), HYPOTHÈSE", "mm": null, "nn": null, "g": 1.8807345611843254, "d": 1.1, "ml": 2.068808017302758, "rng": "hypothèse", "src": "FDS La Parisienne (NaOCl 3–7 %) ; Racioppi 1994 (3,15–10,5 %)", "tox": "Caustique", "com": "Concentration exacte gardée secrète par le fabricant (FDS : NaOCl 3–7 %). Borne haute retenue pour le triage ; NaCl supposé équimolaire (produit de fabrication du NaOCl).", "links": [{"l": "PubChem CID 23665760", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/23665760", "pdf": false}, {"l": "FDS La Parisienne, Javel concentrée", "u": null, "pdf": true}, {"l": "Racioppi 1994, Food Chem Toxicol (Javel)", "u": null, "pdf": true}]}, {"n": "Sauce soya Kikkoman ordinaire (960 mg Na/15 mL)", "e": "Liquide", "comp": "Étiquette : Na 960 mg par 15 mL", "mm": null, "nn": null, "g": 2.5824182767528807, "d": 1.078, "ml": 2.7838469023396057, "rng": "hypothèse (soya générique)", "src": "Étiquette Kikkoman (960 mg par 1 c. à soupe de 15 mL), fournie par l'utilisateur ; Kikkoman USA, Nutrition Facts", "tox": "", "com": "Ajoutée en v2.1 : sauce très consommée. 2,78 mmol Na/mL, environ 8 % de plus que la sauce générique du FCEN. Masse volumique inconnue : 1,078 (FCEN, générique) sert seulement si la quantité est saisie en grammes.", "links": [{"l": "Kikkoman USA, Soy Sauce (960 mg / 15 mL)", "u": "https://kikkomanusa.com/foodservice/products/soy-sauce/", "pdf": false}]}, {"n": "Sauce soya Kikkoman réduite en sodium (590 mg Na/15 mL)", "e": "Liquide", "comp": "Étiquette : Na 590 mg par 15 mL", "mm": null, "nn": null, "g": 1.5871112325877081, "d": 1.078, "ml": 1.7109059087295495, "rng": "hypothèse (soya générique)", "src": "Kikkoman USA, Less Sodium Soy Sauce, Nutrition Facts", "tox": "", "com": "Ajoutée en v2.1. Environ 38 % de sodium de moins que la Kikkoman ordinaire.", "links": [{"l": "Kikkoman USA, Less Sodium Soy Sauce (590 mg / 15 mL)", "u": "https://kikkomanusa.com/foodservice/products/less-sodium-soy-sauce/", "pdf": false}]}, {"n": "Sauce soya shoyu générique (FCEN, ≈ 890 mg Na/15 mL)", "e": "Liquide", "comp": "Na 5 493 mg/100 g", "mm": null, "nn": null, "g": 2.389323599148665, "d": 1.078, "ml": 2.575690839882261, "rng": "1,078 – 1,12", "src": "Santé Canada FCEN 3403 ; FAO-INFOODS v2 (1,12)", "tox": "", "com": "Excel v0 : absente. 2,39 mmol/g, soit 2,58 mmol/mL. Sert au cas de Carlberg 2013 (onglet Cas tests). FAO-INFOODS : 1,12 g/mL.", "links": [{"l": "Santé Canada FCEN 3403, profil nutritionnel (sodium)", "u": "https://food-nutrition.canada.ca/cnf-fce/report-rapport?id=3403&lang=fre", "pdf": false}, {"l": "Santé Canada FCEN 3403, sauce soya shoyu (portions)", "u": "https://food-nutrition.canada.ca/cnf-fce/serving-portion?id=3403", "pdf": false}, {"l": "FAO-INFOODS 2012, Density Database v2.0", "u": "https://www.fao.org/infoods/infoods/tables-and-databases/faoinfoods-databases/en/", "pdf": false}, {"l": "Carlberg 2013, J Emerg Med (soya)", "u": "https://doi.org/10.1016/j.jemermed.2012.11.109", "pdf": false}]}, {"n": "Sauce soya tamari (FCEN, ≈ 1 020 mg Na/15 mL)", "e": "Liquide", "comp": "Na 5 586 mg/100 g", "mm": null, "nn": null, "g": 2.4297763744482874, "d": 1.216, "ml": 2.9546080713291176, "rng": "—", "src": "Santé Canada FCEN 3329", "tox": "", "com": "Masse volumique du FCEN (1,216) : le tamari est plus dense, d'où plus de Na par mL.", "links": [{"l": "Santé Canada FCEN 3329, tamari (sodium)", "u": "https://food-nutrition.canada.ca/cnf-fce/report-rapport?id=3329&lang=fre", "pdf": false}]}, {"n": "Sauce soya aux protéines hydrolysées (FCEN, ≈ 1 000 mg Na/15 mL)", "e": "Liquide", "comp": "Na 6 820 mg/100 g", "mm": null, "nn": null, "g": 2.9665368553056424, "d": 0.981, "ml": 2.910172655054835, "rng": "—", "src": "Santé Canada FCEN 3330", "tox": "", "com": "Masse volumique du FCEN (0,981), plutôt basse pour une sauce salée : à vérifier.", "links": [{"l": "Santé Canada FCEN 3330, soya aux protéines hydrolysées (sodium)", "u": "https://food-nutrition.canada.ca/cnf-fce/report-rapport?id=3330&lang=fre", "pdf": false}]}, {"n": "Sauce soya réduite en sodium (FCEN, ≈ 580 mg Na/15 mL)", "e": "Liquide", "comp": "Na 3 598 mg/100 g", "mm": null, "nn": null, "g": 1.565043930409047, "d": 1.078, "ml": 1.6871173569809528, "rng": "—", "src": "Santé Canada FCEN 3416", "tox": "", "com": "Masse volumique reprise de la sauce ordinaire (3403).", "links": [{"l": "Santé Canada FCEN 3416, soya réduite en sodium (sodium)", "u": "https://food-nutrition.canada.ca/cnf-fce/report-rapport?id=3416&lang=fre", "pdf": false}]}, {"n": "Eau de mer (océan ouvert, salinité 35)", "e": "Liquide", "comp": "Sel marin 35,165 g/kg × Na 30,66 % = 10,78 g Na/kg", "mm": null, "nn": null, "g": 0.4689674394668584, "d": 1.026, "ml": 0.48116059289299673, "rng": "1,023 – 1,028", "src": "TEOS-10 (IOC 2010), tableau D.3 (Millero 2008) ; Ellis 1997", "tox": "Valeur prudente pour l'Atlantique. Le golfe et l'estuaire du Saint-Laurent sont moins salés (voir ligne suivante).", "com": "Le fichier Validation la notait « À SOURCER » ; sourcée en v2 (TEOS-10). Na = 30,66 % de la masse du sel marin, proportion constante ; seule la salinité varie. ≈ 481 mmol/L.", "links": [{"l": "TEOS-10 Manual (IOC 2010), tableau D.3", "u": "https://www.teos-10.org/pubs/TEOS-10_Manual.pdf", "pdf": false}, {"l": "Ellis 1997, West J Med (eau de mer)", "u": null, "pdf": true}]}, {"n": "Eau de mer, golfe du Saint-Laurent (salinité 32)", "e": "Liquide", "comp": "Sel marin 32 × 1,00471 g/kg × Na 30,66 %", "mm": null, "nn": null, "g": 0.42877023036969913, "d": 1.024, "ml": 0.43906071589857193, "rng": "—", "src": "Galbraith 2024 (MPO, rapport 378) : surface 2022-2023, golfe 27,3 – 31,7 ; estuaire 23,4 – 28,5 ; TEOS-10", "tox": "Borne haute de la surface du golfe. Estuaire et embouchures : encore moins de sodium.", "com": "Ajoutée en v2. Salinité du plateau néo-écossais et de la baie de Fundy : pas encore sourcée (utiliser la ligne « salinité 35 », prudente).", "links": [{"l": "Galbraith 2024, MPO rapport 378 (golfe du Saint-Laurent)", "u": null, "pdf": true}, {"l": "TEOS-10 Manual (IOC 2010), tableau D.3", "u": "https://www.teos-10.org/pubs/TEOS-10_Manual.pdf", "pdf": false}]}, {"n": "Solution de NaCl 0,9 % (salin physiologique)", "e": "Liquide", "comp": "9 g NaCl/L (p/v)", "mm": null, "nn": null, "g": 0.15323791719022958, "d": 1.005, "ml": 0.1540041067761807, "rng": "—", "src": "Définition (p/v)", "tox": "", "com": "154 mmol/L.", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}]}, {"n": "Solution de NaCl 3 %", "e": "Liquide", "comp": "30 g NaCl/L (p/v)", "mm": null, "nn": null, "g": 0.503281394693401, "d": 1.02, "ml": 0.513347022587269, "rng": "masse volumique approx.", "src": "Définition (p/v)", "tox": "", "com": "513 mmol/L.", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}]}, {"n": "Solution de NaCl 23,4 %", "e": "Liquide", "comp": "234 g NaCl/L (p/v)", "mm": null, "nn": null, "g": 3.422313483915127, "d": 1.17, "ml": 4.0041067761806985, "rng": "masse volumique approx.", "src": "Définition (p/v)", "tox": "", "com": "4 004 mmol/L (4 mmol/mL).", "links": [{"l": "PubChem CID 5234", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/5234", "pdf": false}]}, {"n": "Bicarbonate de sodium 8,4 % (injectable)", "e": "Liquide", "comp": "84 g NaHCO3/L (p/v)", "mm": null, "nn": null, "g": 0.9433288457832526, "d": 1.06, "ml": 0.9999285765302478, "rng": "masse volumique approx.", "src": "Définition (p/v)", "tox": "Alcalose métabolique", "com": "1 mmol/mL.", "links": [{"l": "PubChem CID 516892", "u": "https://pubchem.ncbi.nlm.nih.gov/compound/516892", "pdf": false}]}, {"n": "Lavement phosphate de sodium adulte (type Fleet, 19 g + 7 g par 118 mL)", "e": "Liquide", "comp": "NaH2PO4·H2O 19 g + Na2HPO4·7H2O 7 g par 118 mL", "mm": null, "nn": null, "g": 1.463149945149327, "d": 1.1, "ml": 1.60946493966426, "rng": "masse volumique approx.", "src": "Composition d'étiquette Fleet (À CONFIRMER)", "tox": "Hyperphosphatémie, hypocalcémie", "com": "Composition d'étiquette à confirmer sur un emballage canadien actuel. La toxicité phosphatée domine (Ori 2012 ; Martin 1987).", "links": [{"l": "Ori 2012, Arch Intern Med (lavements phosphatés)", "u": null, "pdf": true}, {"l": "Martin 1987, JAMA (lavement phosphaté)", "u": null, "pdf": true}]}], "online": true};
 const NA = 22.98977, NACL = 58.44, SIMPLE_NA0 = 140;
 const $ = (id) => document.getElementById(id);
 const fmt = (x, d = 0) => (x == null || !isFinite(x)) ? "—" : x.toLocaleString("fr-CA", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -305,15 +379,53 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const unit = (n) => D.units.find((u) => u.n === n);
 const sub = (n) => D.subs.find((s) => s.n === n);
 const frac = (cat) => (D.ect.find((e) => e.n === cat) || {}).f;
-const num = (id) => { const v = $(id).value.trim().replace(",", "."); return v === "" ? NaN : Number(v); };
+// Nombre saisi : accepte « 0,125 », « 1/8 », « 1 1/2 » ; NaN si vide ou illisible
+function parseQty(v) {
+  const t = String(v ?? "").trim().replace(/,/g, ".").replace(/\s+/g, " ");
+  if (t === "") return NaN;
+  let m = t.match(/^(\d+(?:\.\d+)?) (\d+)\/(\d+)$/);            // 1 1/2
+  if (m) return +m[3] ? +m[1] + +m[2] / +m[3] : NaN;
+  m = t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);             // 1/8
+  if (m) return +m[2] ? +m[1] / +m[2] : NaN;
+  return /^\d*\.?\d+$/.test(t) ? Number(t) : NaN;
+}
+const num = (id) => parseQty($(id).value);
 const UNITS_MV = D.units.filter((u) => u.t !== "Portion");
 const SALT = D.subs.find((s) => s.n.startsWith("Sel de table"));
 const CRIT = ["Symptômes (autres que des nausées ou un vomissement isolé)", "Geste volontaire (intention suicidaire)",
   "Nourrisson, ou personne incapable de boire selon sa soif", "Administration par un tiers (p. ex. biberon mal dilué)",
   "Voie intraveineuse, irrigation ou lavement"];
 
-function fill(sel, items, value) {
-  sel.innerHTML = items.map((t) => `<option${t === value ? " selected" : ""}>${esc(t)}</option>`).join("");
+function fill(sel, items, value, label = (t) => t) {
+  sel.innerHTML = items.map((t) => `<option value="${esc(t)}"${t === value ? " selected" : ""}>${esc(label(t))}</option>`).join("");
+}
+// Nom affiché d'une substance : le nom de la table tel quel (la masse volumique est donnée dans le détail du calcul)
+const subLabel = (name) => name;
+
+// Détail du calcul d'une substance de la table : de la teneur à la charge sodée, avec les paramètres utilisés
+const hl = (h, t) => ({ h, t });   // ligne du détail ; h = mise en évidence (teneur utilisée)
+// « 250 mL », « 2 g », mais « 1 × c. à soupe (15 mL) »
+const qtyTxtUnit = (t, u) => `${esc(String(t).trim())}${/\s/.test(u.n) ? " × " : " "}${esc(u.n)}`;
+const f2 = (x) => fmt(x, x >= 100 ? 0 : x >= 10 ? 1 : 2), f3 = (x) => fmt(x, x >= 100 ? 1 : 3);
+function stepsSub(name, qtyTxt, unitName, c) {
+  const s = sub(name), u = unit(unitName), qty = parseQty(qtyTxt);
+  if (!s || !u || !isFinite(qty) || c.msg) return [];
+  const L = [], mgG = s.g * NA, solid = s.e !== "Liquide";
+  const q = qtyTxtUnit(qtyTxt, u);
+  // la teneur qui sert au calcul (par g pour une masse, par mL pour un volume) est mise en évidence
+  if (solid && s.mm) L.push(hl(u.t === "Masse", `Par g : ${esc(s.comp)}, masse molaire ${fmt(s.mm, 3)} g/mol, ${s.nn} Na par formule → ${s.nn} × 1 000 ÷ ${fmt(s.mm, 3)} = <b>${f3(s.g)} mmol Na/g</b> = ${f2(mgG)} mg de Na par g de produit`));
+  else if (!solid) L.push(`Teneur déclarée : ${esc(String(s.comp).replace(/^Étiquette\s*:\s*/i, "étiquette, "))}`);
+  if (u.t === "Volume") {
+    const mL = qty * u.f;
+    if (solid) L.push(hl(true, `Par mL : masse volumique apparente (poudre en vrac) <b>${fmt(s.d, 3)} g/mL</b> → ${fmt(s.d, 3)} g/mL × ${f2(mgG)} mg/g = ${f2(s.d * mgG)} mg de Na par mL = <b>${f3(s.ml)} mmol Na/mL</b>`));
+    else L.push(hl(true, `Par mL : ${f2(s.ml * NA)} mg de Na par mL ÷ 22,99 mg/mmol = <b>${f3(s.ml)} mmol Na/mL</b>`));
+    L.push(`Quantité ingérée : ${q}${/^mL$/.test(u.n) ? "" : ` = ${f2(mL)} mL`}${solid ? ` (≈ ${f2(mL * s.d)} g de produit)` : ""} × ${f3(s.ml)} mmol Na/mL = <b>${fmt(c.mmol, 1)} mmol</b> (${fmt(c.mmol * NA)} mg de Na)`);
+  } else {
+    const g = qty * u.f;
+    if (!solid) L.push(hl(true, `Par g : masse volumique ${fmt(s.d, 3)} g/mL → ${f3(s.ml)} mmol/mL ÷ ${fmt(s.d, 3)} = <b>${f3(s.g)} mmol Na/g</b>`));
+    L.push(`Quantité ingérée : ${q}${/^g$/.test(u.n) ? "" : ` = ${f2(g)} g`} × ${f3(s.g)} mmol Na/g = <b>${fmt(c.mmol, 1)} mmol</b> (${fmt(c.mmol * NA)} mg de Na)`);
+  }
+  return L;
 }
 
 // Charge d'une substance de la table : mêmes règles et messages que l'Excel
@@ -331,21 +443,61 @@ function chargeSub(name, qty, unitName) {
 }
 
 // Produit étiqueté (section B)
+// r = { desc, liq ("Solide"|"Liquide"), na, size, sunit, w, qty, qunit } ; les nombres sont gardés tels que saisis (texte)
+// Portion : volume (taille × unité de volume) et/ou masse (unité g, ou poids de la portion entre parenthèses).
+// Seul un produit « Liquide » ajoute son volume à l'eau de dilution (option « compter l'eau du produit »).
+const MAX_NA_PER_G = 393;   // NaCl pur : 393 mg de Na par g ; au-delà, l'étiquette est probablement mal recopiée
 function chargeLabel(r) {
-  if (!r.desc && !isFinite(r.na) && !isFinite(r.qty)) return { empty: true, mmol: 0, vol: 0, msg: "" };
-  if (!isFinite(r.na)) return { mmol: 0, vol: 0, msg: "Saisir le sodium par portion (mg)." };
-  if (!isFinite(r.qty)) return { mmol: 0, vol: 0, msg: "Saisir la quantité ingérée." };
-  const uq = unit(r.qunit), up = unit(r.sunit);
-  if (!uq) return { mmol: 0, vol: 0, msg: "Choisir l'unité de la quantité ingérée." };
-  if (uq.t === "Portion") {
-    const vol = (up && up.t === "Volume" && isFinite(r.size)) ? r.qty * r.size * up.f : 0;
-    return { mmol: r.na * r.qty / NA, vol, msg: "" };
+  const na = parseQty(r.na), size = parseQty(r.size), w = parseQty(r.w), qty = parseQty(r.qty);
+  if (!r.desc && !isFinite(na) && !isFinite(qty) && !isFinite(size)) return { empty: true, mmol: 0, vol: 0, msg: "" };
+  if (!isFinite(na)) return { mmol: 0, vol: 0, msg: "Saisir le sodium par portion (mg) de la fiche nutritionnelle." };
+  const up = unit(r.sunit), uq = unit(r.qunit), liq = r.liq === "Liquide";
+  // volume et masse d'une portion, quand l'étiquette permet de les connaître
+  const pv = up && up.t === "Volume" && isFinite(size) && size > 0 ? size * up.f : NaN;                 // mL
+  const pm = up && up.t === "Masse" && isFinite(size) && size > 0 ? size * up.f : (isFinite(w) && w > 0 ? w : NaN);   // g
+  const info = { mgPerG: isFinite(pm) ? na / pm : null, dens: isFinite(pm) && isFinite(pv) ? pm / pv : null };
+  if (!isFinite(qty)) return { mmol: 0, vol: 0, msg: "Saisir la quantité ingérée.", info };
+  if (!uq) return { mmol: 0, vol: 0, msg: "Choisir l'unité de la quantité ingérée.", info };
+  let portions;
+  if (uq.t === "Portion") portions = qty;
+  else if (!up || !isFinite(size) || size <= 0) return { mmol: 0, vol: 0, msg: "Saisir la taille de la portion et son unité (fiche nutritionnelle), ou saisir la quantité en portions.", info };
+  else if (uq.t === "Volume") {
+    if (!isFinite(pv)) return { mmol: 0, vol: 0, msg: "Portion en masse seulement : saisir la quantité ingérée en masse ou en portions.", info };
+    portions = qty * uq.f / pv;
+  } else {
+    if (!isFinite(pm)) return { mmol: 0, vol: 0, msg: "Portion en volume : saisir le poids de la portion (g, entre parenthèses sur l'étiquette), ou la quantité ingérée en volume ou en portions.", info };
+    portions = qty * uq.f / pm;
   }
-  if (!isFinite(r.size) || r.size <= 0 || !up) return { mmol: 0, vol: 0, msg: "Saisir la taille de la portion et son unité, ou saisir la quantité en portions." };
-  if (up.t !== uq.t) return { mmol: 0, vol: 0, msg: up.t === "Volume" ? "Portion en volume (mL) : saisir la quantité ingérée en volume ou en portions." : "Portion en masse (g) : saisir la quantité ingérée en masse ou en portions." };
-  const mmol = r.na * (r.qty * uq.f) / (r.size * up.f) / NA;
-  return { mmol, vol: uq.t === "Volume" ? r.qty * uq.f : 0, msg: "" };
+  // volume de liquide ingéré : seulement pour un produit liquide dont le volume est connu
+  let vol = 0;
+  if (liq) vol = uq.t === "Volume" ? qty * uq.f : (isFinite(pv) ? portions * pv : 0);
+  return { mmol: na * portions / NA, mgNa: na * portions, portions, vol, msg: "", info, pv, pm, na, size, qty, up, uq };
 }
+
+// Détail du calcul d'un produit sur mesure (B)
+function stepsLabel(r, c) {
+  if (!c || c.msg || c.empty || !isFinite(c.portions)) return [];
+  const L = [], { na, pv, pm, up, uq, qty } = c;
+  // Même calcul que chargeLabel (portions × Na par portion), présenté comme pour la section A :
+  // teneur par mL ou par g (en mg puis en mmol), puis quantité ingérée × teneur.
+  // quantité × (Na par portion ÷ taille de la portion) = (quantité ÷ taille) × Na par portion : identique.
+  if (up) {
+    let t = `Fiche : <b>${fmt(na)} mg de Na</b> par portion de ${qtyTxtUnit(r.size, up)}`;
+    if (up.t === "Volume" && !/^mL$/i.test(up.n)) t += ` = ${f3(pv)} mL`;
+    if (isFinite(pm) && up.t !== "Masse") t += ` (${f2(pm)} g)`;
+    L.push(t);
+    if (isFinite(pv)) L.push(hl(uq.t === "Volume", `Par mL : ${fmt(na)} mg ÷ ${f3(pv)} mL = ${f2(na / pv)} mg de Na par mL ÷ 22,99 mg/mmol = <b>${f3(na / pv / NA)} mmol Na/mL</b>`));
+    if (isFinite(pm)) L.push(hl(uq.t === "Masse", `Par g : ${fmt(na)} mg ÷ ${f2(pm)} g = ${f2(na / pm)} mg de Na par g ÷ 22,99 mg/mmol = <b>${f3(na / pm / NA)} mmol Na/g</b>`));
+  } else L.push(`Fiche : <b>${fmt(na)} mg de Na</b> par portion`);
+  const q = qtyTxtUnit(r.qty, uq), tail = ` (${fmt(c.mgNa)} mg de Na ; ${f2(c.portions)} portion${c.portions >= 2 ? "s" : ""})`;
+  if (uq.t === "Portion") L.push(`Quantité ingérée : ${q} × ${fmt(na)} mg = ${fmt(c.mgNa)} mg de Na ÷ 22,99 mg/mmol = <b>${fmt(c.mmol, 1)} mmol</b>`);
+  else if (uq.t === "Volume") L.push(`Quantité ingérée : ${q}${/^mL$/i.test(uq.n) ? "" : ` = ${f2(qty * uq.f)} mL`} × ${f3(na / pv / NA)} mmol Na/mL = <b>${fmt(c.mmol, 1)} mmol</b>${tail}`);
+  else L.push(`Quantité ingérée : ${q}${/^g$/i.test(uq.n) ? "" : ` = ${f2(qty * uq.f)} g`} × ${f3(na / pm / NA)} mmol Na/g = <b>${fmt(c.mmol, 1)} mmol</b>${tail}`);
+  return L;
+}
+const stepsHtml = (L, empty = "Le détail s'affiche quand le produit est complet.") => L.length
+  ? `<ol>${L.map((x) => typeof x === "string" ? `<li>${x}</li>` : `<li class="${x.h ? "hi" : ""}">${x.t}${x.h ? ' <span class="used">utilisé pour ce calcul</span>' : ""}</li>`).join("")}</ol>`
+  : `<p class="hint" style="margin:0">${empty}</p>`;
 
 function level(na, mmolkg, crit, cat) {
   if (na >= 160 || crit || String(cat).startsWith("Nourrisson")) return "rouge";
@@ -391,52 +543,96 @@ function patientMsg(kg, cat, na0) {
   return "";
 }
 
-// ---- état des tableaux (section A et B) : vides au départ ; conservés quand on change de mode
-const blankA = () => ({ sub: "", qty: NaN, unit: "" });
-const blankB = () => ({ desc: "", na: NaN, size: NaN, sunit: "", qty: NaN, qunit: "" });
-let rowsA = [blankA()];
-let rowsB = [blankB()];
+// ---- produits du mode « Plusieurs substances » : chacun est de type A (substance de la table)
+// ou B (produit sur mesure, à partir de l'étiquette). t = null : type pas encore choisi.
+// Les champs des deux types restent dans l'objet : changer de type ne perd pas la saisie.
+const blankP = () => ({ t: null, sub: "", unit: "", desc: "", liq: "Solide", na: "", size: "", sunit: "", w: "", qty: "", qunit: "" });
+let prods = [blankP()];
+const EXAMPLE_B = { t: "B", desc: "Exemple : bicarbonate de soude (fiche ci-dessus)", liq: "Solide", na: "270", size: "1/4", sunit: "c. à thé (5 mL)", w: "1", qty: "2", qunit: "c. à soupe (15 mL)", ex: true };
+const isBlankB = (r) => !r.desc && !r.na && !r.qty && !r.size;
 
 function drawTables() {
   const subNames = D.subs.map((s) => s.n), uMV = UNITS_MV.map((u) => u.n), uAll = D.units.map((u) => u.n);
-  const opt = (list, v, blank) => (blank ? `<option value=""></option>` : "") + list.map((t) => `<option${t === v ? " selected" : ""}>${esc(t)}</option>`).join("");
-  $("t-a").tBodies[0].innerHTML = rowsA.map((r, i) => `<tr data-i="${i}">
-    <td class="full" data-label="Substance ${i + 1}" style="min-width:220px"><select data-k="sub" aria-label="Substance ${i + 1}">${opt(subNames, r.sub, true)}</select>${r.ex ? '<div class="example">Exemple</div>' : ""}<div class="rowmsg" data-msg></div></td>
-    <td data-label="Quantité" style="width:90px"><input type="number" step="any" min="0" data-k="qty" value="${r.qty ?? ""}" aria-label="Quantité ${i + 1}"></td>
-    <td data-label="Unité" style="min-width:130px"><select data-k="unit" aria-label="Unité ${i + 1}">${opt(uMV, r.unit, true)}</select></td>
-    <td class="num" data-label="Sodium (mmol)" data-out="mmol"></td><td class="num" data-label="Liquide (mL)" data-out="vol"></td>
-    <td class="full"><button type="button" class="ghost" data-del aria-label="Retirer la ligne ${i + 1}">Retirer</button></td></tr>`).join("");
-  $("t-b").tBodies[0].innerHTML = rowsB.map((r, i) => `<tr data-i="${i}">
-    <td class="full" data-label="Produit ${i + 1}" style="min-width:180px"><input type="text" data-k="desc" value="${esc(r.desc ?? "")}" aria-label="Produit ${i + 1}">${r.ex ? '<div class="example">Exemple</div>' : ""}<div class="rowmsg" data-msg></div></td>
-    <td class="full" data-label="Sodium par portion (mg, étiquette)" style="width:90px"><input type="number" step="any" min="0" data-k="na" value="${r.na ?? ""}" aria-label="Sodium par portion ${i + 1}"></td>
-    <td data-label="Taille de la portion" style="width:80px"><input type="number" step="any" min="0" data-k="size" value="${r.size ?? ""}" aria-label="Taille de portion ${i + 1}"></td>
-    <td data-label="Unité de la portion" style="min-width:110px"><select data-k="sunit" aria-label="Unité de portion ${i + 1}">${opt(uMV, r.sunit, true)}</select></td>
-    <td data-label="Quantité ingérée" style="width:80px"><input type="number" step="any" min="0" data-k="qty" value="${r.qty ?? ""}" aria-label="Quantité ${i + 1}"></td>
-    <td data-label="Unité (ou portions)" style="min-width:110px"><select data-k="qunit" aria-label="Unité de quantité ${i + 1}">${opt(uAll, r.qunit, true)}</select></td>
-    <td class="num" data-label="Sodium (mmol)" data-out="mmol"></td><td class="num" data-label="Liquide (mL)" data-out="vol"></td>
-    <td class="full"><button type="button" class="ghost" data-del aria-label="Retirer le produit ${i + 1}">Retirer</button></td></tr>`).join("");
+  const opt = (list, v, blank, label = (t) => t) => (blank ? `<option value=""></option>` : "") + list.map((t) => `<option value="${esc(t)}"${t === v ? " selected" : ""}>${esc(label(t))}</option>`).join("");
+  const fld = (i, k, lab, val, ph = "") => `<div class="field"><label for="p${i}-${k}">${lab}</label><input id="p${i}-${k}" type="text" inputmode="decimal" class="numf" data-k="${k}" value="${esc(val ?? "")}" placeholder="${esc(ph)}"></div>`;
+  const sel = (i, k, lab, list, val, label) => `<div class="field"><label for="p${i}-${k}">${lab}</label><select id="p${i}-${k}" data-k="${k}">${opt(list, val, true, label)}</select></div>`;
+  const PICK = { A: ["A · Substance de la table", "Sel, bicarbonate, sauce soya… : choisir dans la liste, puis quantité et unité."],
+                 B: ["B · Produit sur mesure", "Produit étiqueté : recopier la fiche nutritionnelle (sodium par portion)."] };
+  $("t-p").innerHTML = prods.map((r, i) => {
+    const top = `<div class="prod-top"><span class="prod-num">Produit ${i + 1}</span>
+      ${r.t ? `<div class="tsw" role="group" aria-label="Type du produit ${i + 1}">${["A", "B"].map((t) => `<button type="button" data-pick="${t}" aria-pressed="${r.t === t}">${t === "A" ? "A · Table" : "B · Sur mesure"}</button>`).join("")}</div>` : ""}
+      <button type="button" class="ghost" data-del aria-label="Retirer le produit ${i + 1}">Retirer</button></div>`;
+    if (!r.t) return `<div class="prod pending" data-i="${i}">${top}
+      <div class="choice">${["A", "B"].map((t) => `<button type="button" class="pick" data-pick="${t}"><b>${PICK[t][0]}</b><span>${PICK[t][1]}</span></button>`).join("")}</div></div>`;
+    const out = `<div class="prod-out"><span>Sodium <span class="calcnote">(calculé)</span> : <span class="calc" data-out="mmol">—</span></span><span class="prod-info" data-info></span></div>
+      <div class="prod-msg" data-msg></div>
+      <details class="steps" open><summary>Détail du calcul (paramètres utilisés)</summary><div data-steps></div></details>`;
+    if (r.t === "A") return `<div class="prod" data-i="${i}" data-t="A">${top}
+      <div class="acols">
+        ${sel(i, "sub", "Substance (masse volumique utilisée)", subNames, r.sub, subLabel)}
+        ${fld(i, "qty", "Quantité", r.qty, "ex. 1/2")}
+        ${sel(i, "unit", "Unité", uMV, r.unit)}
+      </div>${out}</div>`;
+    return `<div class="prod" data-i="${i}" data-t="B">${top}
+    <div class="prod-head" style="grid-template-columns:minmax(0,1fr) auto">
+      <div class="field"><label for="p${i}-desc">Nom du produit</label><input id="p${i}-desc" type="text" data-k="desc" value="${esc(r.desc ?? "")}" placeholder="ex. bicarbonate de soude, marque"></div>
+      <div class="field"><label for="p${i}-liq">État du produit</label><select id="p${i}-liq" data-k="liq">${["Solide", "Liquide"].map((t) => `<option${t === (r.liq || "Solide") ? " selected" : ""}>${t}</option>`).join("")}</select></div>
+    </div>
+    ${r.ex ? '<div class="example">Exemple : à remplacer par le vrai produit</div>' : ""}
+    <div class="prod-zones">
+      <div class="zone lab">
+        <div class="zone-title"><span class="badge">1</span>Selon la fiche nutritionnelle (étiquette)</div>
+        <div class="cols">
+          ${fld(i, "na", "Sodium par portion (mg)", r.na, "ex. 270")}
+          ${fld(i, "size", "Taille de la portion", r.size, "ex. 1/4")}
+          ${sel(i, "sunit", "Unité de la portion", uMV, r.sunit)}
+          ${fld(i, "w", "Poids de la portion (g, facultatif)", r.w, "ex. 1")}
+        </div>
+      </div>
+      <div class="zone ing">
+        <div class="zone-title"><span class="badge">2</span>Quantité ingérée</div>
+        <div class="cols">
+          ${fld(i, "qty", "Quantité", r.qty, "ex. 2")}
+          ${sel(i, "qunit", "Unité (ou portions)", uAll, r.qunit)}
+        </div>
+      </div>
+    </div>${out}</div>`;
+  }).join("");
 }
 
 function multiTotals() {
-  let mmol = 0, volA = 0, volB = 0, bad = 0; const tox = [];
-  [...$("t-a").tBodies[0].rows].forEach((tr, i) => {
-    const r = rowsA[i];
-    let c = { mmol: 0, vol: 0, msg: "" };
-    if (r.sub || isFinite(r.qty)) c = chargeSub(r.sub, r.qty, r.unit);
-    if (c.msg) bad++; else { mmol += c.mmol || 0; volA += c.vol || 0; if (c.tox && !tox.includes(c.tox)) tox.push(c.tox); }
-    tr.querySelector("[data-msg]").textContent = c.msg || "";
-    tr.querySelector('[data-out="mmol"]').textContent = c.msg ? "—" : fmt(c.mmol || 0, 1);
-    tr.querySelector('[data-out="vol"]').textContent = c.msg ? "—" : fmt(c.vol || 0);
+  let mmolA = 0, mmolB = 0, volA = 0, volB = 0, bad = 0; const tox = [], parts = [];
+  [...$("t-p").querySelectorAll('[data-t="A"]')].forEach((el) => {
+    const r = prods[+el.dataset.i], q = parseQty(r.qty);
+    let c = { mmol: 0, vol: 0, msg: "", empty: true };
+    if (r.sub || isFinite(q)) c = chargeSub(r.sub, q, r.unit);
+    if (c.msg) bad++; else { mmolA += c.mmol || 0; volA += c.vol || 0; if (c.tox && !tox.includes(c.tox)) tox.push(c.tox); }
+    if (!c.msg && !c.empty) parts.push(c.mmol);
+    el.querySelector("[data-steps]").innerHTML = stepsHtml(stepsSub(r.sub, r.qty, r.unit, c));
+    el.querySelector("[data-msg]").textContent = c.msg || "";
+    el.querySelector('[data-out="mmol"]').textContent = c.msg || c.empty ? "—" : `${fmt(c.mmol || 0, 1)} mmol (${fmt((c.mmol || 0) * NA)} mg de Na)`;
+    el.querySelector("[data-info]").textContent = !c.msg && c.vol ? `Liquide : ${fmt(c.vol)} mL` : "";
   });
-  [...$("t-b").tBodies[0].rows].forEach((tr, i) => {
-    const c = chargeLabel(rowsB[i]);
-    if (c.msg) bad++; else { mmol += c.mmol; volB += c.vol; }
-    tr.querySelector("[data-msg]").textContent = c.msg;
-    tr.querySelector('[data-out="mmol"]').textContent = c.msg ? "—" : fmt(c.mmol, 1);
-    tr.querySelector('[data-out="vol"]').textContent = c.msg ? "—" : fmt(c.vol);
+  [...$("t-p").querySelectorAll('[data-t="B"]')].forEach((el) => {
+    const c = chargeLabel(prods[+el.dataset.i]);
+    if (c.msg) bad++; else { mmolB += c.mmol; volB += c.vol; }
+    if (!c.msg && !c.empty) parts.push(c.mmol);
+    el.querySelector("[data-steps]").innerHTML = stepsHtml(stepsLabel(prods[+el.dataset.i], c));
+    el.querySelector("[data-msg]").textContent = c.msg;
+    el.querySelector('[data-out="mmol"]').textContent = c.msg || c.empty ? "—" : `${fmt(c.mmol, 1)} mmol (${fmt(c.mgNa)} mg de Na, ${fmt(c.portions, 1)} portion${c.portions >= 2 ? "s" : ""})`;
+    // contrôle de cohérence de l'étiquette, quand la masse de la portion est connue
+    const inf = c.info || {}, box = el.querySelector("[data-info]");
+    let t = "", badInfo = false;
+    if (inf.mgPerG != null) {
+      t = `Teneur : ${fmt(inf.mgPerG)} mg de Na par g (sel pur 393 ; bicarbonate pur 274)`;
+      if (inf.mgPerG > MAX_NA_PER_G * 1.05) { t += " : plus que du sel pur, vérifier l'étiquette"; badInfo = true; }
+      if (inf.dens != null) t += ` · masse volumique implicite ${fmt(inf.dens, 2)} g/mL`;
+    }
+    box.textContent = t; box.classList.toggle("bad", badInfo);
   });
-  const msg = bad ? "Corriger les lignes signalées en rouge." : (mmol <= 0 ? "Aucune substance saisie." : "");
-  return { mmol, vol: volA + volB, msg, tox: tox.join(" ; ") };
+  const mmol = mmolA + mmolB;
+  const msg = bad ? "Corriger les produits signalés en rouge." : (mmol <= 0 ? "Ajouter un produit et saisir la quantité ingérée." : "");
+  return { mmol, mmolA, mmolB, vol: volA + volB, msg, tox: tox.join(" ; "), parts };
 }
 
 function compute() {
@@ -447,6 +643,8 @@ function compute() {
   // ordre des messages de l'Excel : substance, quantité, unité, poids, catégorie, puis masse volumique ou teneur
   const basic = !sub($("s-sub").value) ? "Choisir la substance." : !isFinite(num("s-qty")) ? "Saisir la quantité." : !unit($("s-unit").value) ? "Choisir l'unité." : "";
   const sOrder = basic || pm || cs.msg;
+  $("s-mmol").textContent = basic || cs.msg ? "—" : `${fmt(cs.mmol, 1)} mmol (${fmt(cs.mmol * NA)} mg de Na)`;
+  $("s-steps").innerHTML = stepsHtml(basic ? [] : stepsSub($("s-sub").value, $("s-qty").value, $("s-unit").value, cs), cs.msg || "Le détail s'affiche quand la substance, la quantité et l'unité sont saisies.");
   render($("r-simple"), { na0: SIMPLE_NA0, kg: sk, cat: sc, f: frac(sc), mmol: cs.mmol, water: 0, msg: sOrder, tox: cs.tox, crit: false, simple: true });
 
   // avancé (patient commun à l'onglet Plusieurs substances)
@@ -454,20 +652,23 @@ function compute() {
   const fImp = num("a-frac"), f = isFinite(fImp) && fImp > 0 ? fImp : frac(ac);
   const water = isFinite(num("a-water")) ? num("a-water") : 0, count = $("a-count").value === "Oui";
   const crit = [...$("a-crit").querySelectorAll("input")].some((x) => x.checked);
-  const multi = document.querySelector('input[name="a-mode"]:checked').value === "plusieurs";
-  // seul le mode choisi est affiché et calculé ; la saisie de l'autre mode est gardée telle quelle
-  $("a-single").hidden = multi; $("a-multi").hidden = !multi;
-  const mt = multiTotals();
-  const one = chargeSub($("a-sub").value, num("a-qty"), $("a-unit").value);
-  const ing = multi ? mt : one;
+  const mt = multiTotals(), ing = mt;
   const apm = patientMsg(ak, ac, na0);
   const base = { na0, kg: ak, cat: ac, f, crit, simple: false };
   render($("r-avance"), { ...base, mmol: ing.mmol, water: water + (count ? (ing.vol || 0) / 1000 : 0), msg: apm || ing.msg, tox: ing.tox });
   // rappel du résultat sous les tableaux, pour ne pas devoir remonter
   const naTxt = $("r-avance").querySelector(".na")?.textContent.trim() || "—";
   const lvl = $("r-avance").dataset.level;
-  $("m-total").innerHTML = `<dt>Sodium total</dt><dd>${fmt(mt.mmol, 1)} mmol (${fmt(mt.mmol * NA / 1000, 2)} g de Na)</dd><dt>Volume liquide des produits</dt><dd>${fmt(mt.vol)} mL</dd>`
-    + `<dt><b>Natrémie maximale attendue</b></dt><dd><b>${esc(naTxt)}</b>${lvl ? ` · <span style="color:var(--${lvl === "vert" ? "green" : lvl === "rouge" ? "red" : "orange"})">${PILL[lvl]}</span>` : ""}</dd>`;
+  $("m-total").innerHTML = `<div class="lbl">Sodium total de tous les produits (A + B) <span class="calcnote">(calculé, utilisé pour la natrémie)</span></div>
+    <div class="big">${fmt(mt.mmol, 1)} mmol <small style="font-size:14px">(${fmt(mt.mmol * NA / 1000, 2)} g de Na)</small></div>
+    ${mt.parts.length > 1 ? `<div class="hint" style="font-family:var(--f-num)">${mt.parts.map((x) => fmt(x, 1)).join(" + ")} = ${fmt(mt.mmol, 1)} mmol</div>` : ""}
+    <div class="hint">Cette charge sodée entre dans la formule de la natrémie : voir le calcul dans l'encadré du résultat.</div>
+    <dl class="kv" style="padding:0">
+      <dt>dont A, substances de la table</dt><dd class="calc">${fmt(mt.mmolA, 1)} mmol</dd>
+      <dt>dont B, produits sur mesure</dt><dd class="calc">${fmt(mt.mmolB, 1)} mmol</dd>
+      <dt>Volume des produits liquides</dt><dd>${fmt(mt.vol)} mL</dd>
+      <dt><b>Natrémie maximale attendue</b></dt><dd><b>${esc(naTxt)}</b>${lvl ? ` · <span style="color:var(--${lvl === "vert" ? "green" : lvl === "rouge" ? "red" : "orange"})">${PILL[lvl]}</span>` : ""}</dd>
+    </dl>`;
   updateBar();
 }
 
@@ -521,28 +722,41 @@ function showTab(forced) {
 
 function init() {
   const cats = D.ect.map((e) => e.n);
-  fill($("s-sub"), D.simple, D.simple[0]); fill($("s-unit"), UNITS_MV.map((u) => u.n), "c. à soupe (15 mL)"); fill($("s-cat"), cats, "Homme adulte");
-  fill($("a-sub"), D.subs.map((s) => s.n), D.subs[0].n); fill($("a-unit"), UNITS_MV.map((u) => u.n), "c. à soupe (15 mL)"); fill($("a-cat"), cats, "Homme adulte");
+  fill($("s-sub"), D.simple, D.simple[0], subLabel); fill($("s-unit"), UNITS_MV.map((u) => u.n), "c. à soupe (15 mL)"); fill($("s-cat"), cats, "Homme adulte");
+  fill($("a-cat"), cats, "Homme adulte");
   $("a-crit").innerHTML = CRIT.map((c, i) => `<label class="check"><input type="checkbox" id="crit-${i}"> <span>${esc(c)}</span></label>`).join("");
   drawTables(); drawSources();
   document.addEventListener("input", (e) => {
-    const tr = e.target.closest("tr[data-i]");
-    if (tr) {
-      const rows = tr.closest("table").id === "t-a" ? rowsA : rowsB, r = rows[+tr.dataset.i], k = e.target.dataset.k;
-      r[k] = e.target.type === "number" ? (e.target.value === "" ? NaN : Number(e.target.value)) : e.target.value;
-    }
+    const row = e.target.closest("[data-i]"), k = e.target.dataset.k;
+    if (row && k) prods[+row.dataset.i][k] = e.target.value;   // texte tel que saisi ; lu par parseQty au calcul
     if (e.target.id === "q") drawSources(); else compute();
   });
   document.addEventListener("change", (e) => {
-    if (e.target.name === "a-mode" || e.target.closest("tr[data-i]")) compute();
+    if (e.target.closest("[data-i]")) compute();
   });
   document.addEventListener("click", (e) => {
     if (e.target.id === "mbar-go") { $(currentTab() === "simple" ? "r-simple" : "r-avance").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     const link = e.target.closest("a[data-tab], a[data-goto]");
     if (link) { e.preventDefault(); goTab(link.dataset.tab || link.dataset.goto); return; }
-    if (e.target.id === "add-a") { rowsA.push({ sub: "", qty: NaN, unit: "" }); drawTables(); compute(); }
-    if (e.target.id === "add-b") { rowsB.push({ desc: "", na: NaN, size: NaN, sunit: "", qty: NaN, qunit: "" }); drawTables(); compute(); }
-    if (e.target.matches("[data-del]")) { const tr = e.target.closest("tr"); (tr.closest("table").id === "t-a" ? rowsA : rowsB).splice(+tr.dataset.i, 1); drawTables(); compute(); }
+    if (e.target.id === "add-p") {
+      prods.push(blankP()); drawTables(); compute();
+      $("t-p").lastElementChild?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    const pick = e.target.closest("[data-pick]");
+    if (pick) {
+      // choix (ou changement) du type d'un produit ; la saisie déjà faite est gardée
+      const i = +pick.closest("[data-i]").dataset.i;
+      prods[i].t = pick.dataset.pick; drawTables(); compute();
+      $(`p${i}-${prods[i].t === "A" ? "sub" : "desc"}`)?.focus();
+    }
+    if (e.target.id === "ex-fill") {
+      // remplace la première fiche encore vide (type non choisi, ou B vide), sinon ajoute une fiche
+      const empty = prods.findIndex((r) => !r.t || (r.t === "B" && isBlankB(r)));
+      if (empty >= 0) prods[empty] = { ...blankP(), ...EXAMPLE_B }; else prods.push({ ...blankP(), ...EXAMPLE_B });
+      drawTables(); compute();
+      $("t-p").querySelector(`[data-i="${empty >= 0 ? empty : prods.length - 1}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (e.target.matches("[data-del]")) { prods.splice(+e.target.closest("[data-i]").dataset.i, 1); drawTables(); compute(); }
   });
   document.querySelectorAll("form").forEach((f) => f.addEventListener("submit", (e) => e.preventDefault()));
   window.addEventListener("hashchange", () => showTab());
