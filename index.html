@@ -138,6 +138,9 @@ td.num.calc { font-weight: 600; }
 .totalbox { border: 2px solid var(--accent); border-radius: 6px; background: var(--accent-soft); padding: 12px 14px; display: grid; gap: 6px; }
 .totalbox .big { font-family: var(--f-num); font-size: 22px; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
 .modenote { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 8px 12px; font-size: 13.5px; border-radius: 0 4px 4px 0; }
+details.howto summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+details.howto ul { margin: 6px 0 0; padding-left: 18px; }
+details.howto li { margin: 3px 0; }
 input.numf { font-family: var(--f-num); }
 /* section B : une fiche par produit, deux zones distinctes */
 :root { --lab: #e8eefc; --lab-line: #7f9be0; --lab-ink: #213f8f; --ing: #fff6d3; --ing-line: #c9a93a; --ing-ink: #7a5a00; }
@@ -350,8 +353,16 @@ nav.tabs .sm { display: none; }
         <h2>2. Ingestion</h2>
         <!-- Un ou plusieurs produits : une seule liste ; chaque produit est de type A ou B -->
         <div id="a-multi" class="stack">
-          <div class="modenote">Ajouter <b>chaque produit ingéré</b> (un seul ou plusieurs) : la natrémie est calculée sur le <b>total</b> du sodium de <b>tous les produits</b> (A + B + C). Le détail du calcul s'affiche sous chaque produit.</div>
-          <p class="hint">Pour chaque produit, choisir son type : <b style="color:var(--accent)">A. Substance de la table</b> (sel, bicarbonate, sauce soya… : substance, quantité, unité), <b style="color:var(--lab-ink)">B. Produit sur mesure</b> (produit étiqueté : on recopie la fiche nutritionnelle) ou <b style="color:var(--sds-ink)">C. Fiche signalétique</b> (produit chimique ou d'entretien : ingrédients sodés et leur %, section 3 de la FDS). En B, la zone <b style="color:var(--lab-ink)">bleue</b> recopie la <b>fiche nutritionnelle</b> et la zone <b style="color:var(--ing-ink)">jaune</b> décrit <b>ce que la personne a ingéré</b>. L'étiquette indique le <b>sodium</b>, pas le sel (1 g de sel = 393 mg de Na). Les fractions sont acceptées (1/4, 1/8, 1 1/2).</p>
+          <details class="modenote howto">
+            <summary>Mode d'emploi</summary>
+            <ul>
+              <li>Ajouter <b>chaque produit ingéré</b> : la natrémie se calcule sur le <b>sodium total</b> de tous les produits.</li>
+              <li><b style="color:var(--accent)">A. Substance de la table</b> : choisir la substance, puis la quantité.</li>
+              <li><b style="color:var(--lab-ink)">B. Produit sur mesure</b> : recopier la fiche nutritionnelle (zone <b style="color:var(--lab-ink)">bleue</b>), puis la quantité ingérée (zone <b style="color:var(--ing-ink)">jaune</b>). L'étiquette donne le <b>sodium</b>, pas le sel.</li>
+              <li><b style="color:var(--sds-ink)">C. Fiche signalétique</b> : recopier les ingrédients sodés et leur %, à la section 3 de la FDS.</li>
+              <li>Les fractions sont acceptées (1/4, 1 1/2). Le détail du calcul s'affiche sous chaque produit.</li>
+            </ul>
+          </details>
           <details class="ex" id="ex-label">
             <summary>Voir un exemple : comment lire une fiche nutritionnelle</summary>
             <div class="ex-body">
