@@ -191,6 +191,32 @@ details.steps .used { display: inline-block; font-size: 11px; font-weight: 600; 
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 9px 16px; }
 button.primary:hover { filter: brightness(1.1); }
 .acols { display: grid; gap: 8px; grid-template-columns: minmax(0, 2.2fr) minmax(0, .8fr) minmax(0, 1.3fr); }
+/* C : fiche signalétique (FDS) */
+:root { --sds: #f3ecfb; --sds-line: #9a72cf; --sds-ink: #5b2d91; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sds: #2a1f3a; --sds-line: #8a63c0; --sds-ink: #d3b8ff; } }
+:root[data-theme="dark"] { --sds: #2a1f3a; --sds-line: #8a63c0; --sds-ink: #d3b8ff; }
+.prod[data-t="C"] { border-left: 6px solid var(--sds-line); }
+.tsw button[data-pick="C"][aria-pressed="true"] { background: var(--sds-ink); }
+.pick[data-pick="C"] { border-color: var(--sds-line); } .pick[data-pick="C"] b { color: var(--sds-ink); }
+.zone.sds { background: var(--sds); border: 2px solid var(--sds-line); }
+.prod[data-t="C"] .prod-zones { grid-template-columns: minmax(0, 1fr); }
+.zone.sds .zone-title { color: var(--sds-ink); }
+.zone.sds .badge { background: var(--sds-ink); }
+.ingrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 130px) auto; gap: 8px; align-items: end; }
+.ingrow .ghost { padding: 6px 8px; }
+.pctnote { font-size: 12px; color: var(--sds-ink); grid-column: 1 / -1; margin-top: -4px; }
+details.dhelp { font-size: 12.5px; color: var(--muted); }
+details.dhelp summary { cursor: pointer; font-weight: 600; color: var(--sds-ink); }
+details.dhelp p { margin: 4px 0 0; }
+details.dhelp.alert { border: 2px solid var(--red); background: var(--red-soft); border-radius: 4px; padding: 6px 8px; color: var(--red); }
+details.dhelp.alert summary { color: var(--red); }
+.dwarn { color: var(--red); font-weight: 600; font-size: 13px; }
+.dgrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(70px, .8fr) minmax(0, 1.2fr); gap: 8px; align-items: end; }
+.dconv { font-family: var(--f-num); font-size: 13px; color: var(--sds-ink); font-weight: 600; }
+.dref { font-size: 12.5px; color: var(--sds-ink); }
+@media (max-width: 560px) { .dgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .dgrid .field:first-child { grid-column: 1 / -1; } }
+input.denswarn { border: 2px solid var(--red); }
+@media (max-width: 560px) { .ingrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ingrow .field:first-child { grid-column: 1 / -1; } }
 /* exemple d'étiquette */
 details.ex { border: 1px dashed var(--lab-line); border-radius: 6px; padding: 8px 12px; background: var(--surface); }
 details.ex summary { cursor: pointer; font-weight: 600; color: var(--lab-ink); }
@@ -324,8 +350,8 @@ nav.tabs .sm { display: none; }
         <h2>2. Ingestion</h2>
         <!-- Un ou plusieurs produits : une seule liste ; chaque produit est de type A ou B -->
         <div id="a-multi" class="stack">
-          <div class="modenote">Ajouter <b>chaque produit ingéré</b> (un seul ou plusieurs) : la natrémie est calculée sur le <b>total</b> du sodium de <b>tous les produits</b> (A + B). Le détail du calcul s'affiche sous chaque produit.</div>
-          <p class="hint">Pour chaque produit, choisir son type : <b style="color:var(--accent)">A. Substance de la table</b> (sel, bicarbonate, sauce soya… : substance, quantité, unité) ou <b style="color:var(--lab-ink)">B. Produit sur mesure</b> (produit étiqueté : on recopie la fiche nutritionnelle). En B, la zone <b style="color:var(--lab-ink)">bleue</b> recopie la <b>fiche nutritionnelle</b> et la zone <b style="color:var(--ing-ink)">jaune</b> décrit <b>ce que la personne a ingéré</b>. L'étiquette indique le <b>sodium</b>, pas le sel (1 g de sel = 393 mg de Na). Les fractions sont acceptées (1/4, 1/8, 1 1/2).</p>
+          <div class="modenote">Ajouter <b>chaque produit ingéré</b> (un seul ou plusieurs) : la natrémie est calculée sur le <b>total</b> du sodium de <b>tous les produits</b> (A + B + C). Le détail du calcul s'affiche sous chaque produit.</div>
+          <p class="hint">Pour chaque produit, choisir son type : <b style="color:var(--accent)">A. Substance de la table</b> (sel, bicarbonate, sauce soya… : substance, quantité, unité), <b style="color:var(--lab-ink)">B. Produit sur mesure</b> (produit étiqueté : on recopie la fiche nutritionnelle) ou <b style="color:var(--sds-ink)">C. Fiche signalétique</b> (produit chimique ou d'entretien : ingrédients sodés et leur %, section 3 de la FDS). En B, la zone <b style="color:var(--lab-ink)">bleue</b> recopie la <b>fiche nutritionnelle</b> et la zone <b style="color:var(--ing-ink)">jaune</b> décrit <b>ce que la personne a ingéré</b>. L'étiquette indique le <b>sodium</b>, pas le sel (1 g de sel = 393 mg de Na). Les fractions sont acceptées (1/4, 1/8, 1 1/2).</p>
           <details class="ex" id="ex-label">
             <summary>Voir un exemple : comment lire une fiche nutritionnelle</summary>
             <div class="ex-body">
@@ -507,6 +533,97 @@ function stepsLabel(r, c) {
   else L.push(`Quantité ingérée : ${q}${/^g$/i.test(uq.n) ? "" : ` = ${f2(qty * uq.f)} g`} × ${f3(na / pm / NA)} mmol Na/g = <b>${fmt(c.mmol, 1)} mmol</b>${tail}`);
   return L;
 }
+// ---- C : fiche signalétique (FDS). Ingrédients sodés (composés purs de la table : masse molaire et nombre de Na)
+// et leur %, en poids/poids (w/w, par défaut) ou poids/volume (w/v, g par 100 mL).
+// Aucune masse volumique par défaut : un volume ingéré d'un produit en % w/w exige la masse volumique apparente.
+const ING = (() => { const seen = new Set(); return D.subs.filter((s) => s.mm && s.nn && !seen.has(s.mm) && seen.add(s.mm)); })();
+const ingLabel = (n) => { const s = sub(n); return s ? `${String(s.comp).replace(/\s*\(.*\)$/, "")} · ${n.replace(/\s*\(100 % w\/w\)$/, "")}` : n; };
+const DENS_MAX_BULK = 1.3;   // masse volumique apparente maximale du sel de table en vrac (g/mL)
+// Libellé de la masse volumique dans la FDS (anglais / français) et unités, avec le facteur vers g/mL
+const DLAB = { bulk: "Bulk density · masse volumique en vrac (apparente)",
+               density: "Density · masse volumique (réelle, du cristal pour un solide)",
+               sg: "Specific gravity / Relative density · densité relative (eau = 1)" };
+const DUNIT = { gml: ["g/mL · g/cm³ · kg/L", 1, "g/mL"], kgm3: ["kg/m³ · g/L", 0.001, "kg/m³"], lbft3: ["lb/ft³ (lb/pi³)", 0.0160185, "lb/ft³"], lbgal: ["lb/gal US", 0.119826, "lb/gal"] };
+const fN = (x) => x.toLocaleString("fr-CA", { maximumFractionDigits: 3 }), fF = (x) => x.toLocaleString("fr-CA", { maximumSignificantDigits: 6 });
+// masse volumique saisie → g/mL ; null si vide
+function densOf(r) {
+  const raw = parseQty(r.dens);
+  if (!isFinite(raw)) return null;
+  const u = r.dlab === "sg" ? ["sans unité (eau = 1)", 1, "(eau = 1)"] : (DUNIT[r.dunit] || DUNIT.gml);
+  return { raw, g: raw * u[1], unit: u[2], f: u[1], sg: r.dlab === "sg" };
+}
+// Repères de masse volumique en vrac (table des substances) pour les ingrédients choisis ; aucun n'est appliqué
+function densRefs(r) {
+  const mms = new Set((r.ings || []).map((x) => sub(x.sub)?.mm).filter(Boolean));
+  return D.subs.filter((s) => mms.has(s.mm) && s.e !== "Liquide" && s.d != null && s.d <= DENS_MAX_BULK)
+    .map((s) => `${s.n.replace(/\s*\(.*$/, "")} : ${s.rng || fmt(s.d, 2)} g/mL`);
+}
+// % saisi : « 30 », « 10-30 » ou « 10 à 30 » (borne haute), « > 98,5 » (100 % par prudence), « < 5 » (5 %)
+function parsePct(v) {
+  const t = String(v ?? "").trim().replace(/,/g, ".").replace(/%/g, "").trim();
+  if (t === "") return { v: NaN };
+  let m = t.match(/^(\d*\.?\d+)\s*(?:-|–|—|à|to)\s*(\d*\.?\d+)$/);
+  if (m) return { v: Math.max(+m[1], +m[2]), note: `plage ${fmt(+m[1], 1)}–${fmt(+m[2], 1)} % : borne haute retenue` };
+  m = t.match(/^(>|≥|>=)\s*(\d*\.?\d+)$/);
+  if (m) return { v: 100, note: `« ${m[1]} ${fmt(+m[2], 1)} % » : 100 % retenu par prudence` };
+  m = t.match(/^(<|≤|<=)\s*(\d*\.?\d+)$/);
+  if (m) return { v: +m[2], note: `« ${m[1]} ${fmt(+m[2], 1)} % » : valeur maximale retenue` };
+  return /^\d*\.?\d+$/.test(t) ? { v: +t } : { v: NaN, bad: true };
+}
+function chargeSDS(r) {
+  const ings = r.ings || [], qty = parseQty(r.qty), uq = unit(r.qunit), dv = densOf(r), ww = r.basis !== "w/v", liq = r.liq === "Liquide";
+  const d = dv ? dv.g : NaN;
+  const filled = ings.filter((x) => x.sub || String(x.pct).trim());
+  // solide : avertir si la valeur dépasse le vrac du sel de table, ou si le libellé est celui de la masse volumique réelle
+  const denswarn = !liq && dv ? (d > DENS_MAX_BULK ? "high" : (r.dlab && r.dlab !== "bulk" ? "label" : "")) : "";
+  if (!r.desc && !filled.length && !isFinite(qty) && !dv) return { empty: true, mmol: 0, vol: 0, msg: "" };
+  if (dv && !r.dlab) return { mmol: 0, vol: 0, msg: "Masse volumique : choisir le libellé utilisé dans la FDS (bulk density, density ou specific gravity).", denswarn };
+  const lines = [];
+  for (const [j, x] of ings.entries()) {
+    if (!x.sub && !String(x.pct).trim()) continue;
+    const s = sub(x.sub), p = parsePct(x.pct);
+    if (!s) return { mmol: 0, vol: 0, msg: `Ingrédient ${j + 1} : choisir la substance.`, denswarn };
+    if (!isFinite(p.v)) return { mmol: 0, vol: 0, msg: `Ingrédient ${j + 1} : saisir le % (ex. 30, 10-30 ou > 98,5).`, denswarn };
+    if (p.v <= 0 || p.v > 100) return { mmol: 0, vol: 0, msg: `Ingrédient ${j + 1} : le % doit être entre 0 et 100.`, denswarn };
+    lines.push({ s, p, k: p.v / 100 * s.nn * 1000 / s.mm });
+  }
+  if (!lines.length) return { mmol: 0, vol: 0, msg: "Ajouter au moins un ingrédient sodé de la fiche (section 3) et son %.", denswarn };
+  const sumPct = lines.reduce((a, x) => a + x.p.v, 0);
+  if (ww && sumPct > 100.5) return { mmol: 0, vol: 0, msg: `La somme des % w/w dépasse 100 (${fmt(sumPct, 1)} %) : vérifier la fiche (bornes hautes de plages ?).`, denswarn };
+  const k = lines.reduce((a, x) => a + x.k, 0);   // mmol Na par g (w/w) ou par mL (w/v) de produit
+  const base = { lines, k, ww, d, dv, denswarn, mgPerG: ww ? k * NA : (isFinite(d) && d > 0 ? k / d * NA : null) };
+  if (!isFinite(qty)) return { ...base, mmol: 0, vol: 0, msg: "Saisir la quantité ingérée." };
+  if (!uq) return { ...base, mmol: 0, vol: 0, msg: "Choisir l'unité de la quantité ingérée." };
+  const hasD = isFinite(d) && d > 0, isVol = uq.t === "Volume", amt = qty * uq.f;   // mL ou g
+  let mmol;
+  if (ww && !isVol) mmol = amt * k;
+  else if (!ww && isVol) mmol = amt * k;
+  else if (!hasD) return { ...base, mmol: 0, vol: 0, msg: `Calcul impossible : aucune masse volumique. Saisir la masse volumique apparente du produit (g/mL), ou la quantité ingérée en ${ww ? "masse (g)" : "volume (mL)"}.` };
+  else mmol = ww ? amt * d * k : amt / d * k;
+  const vol = liq ? (isVol ? amt : (hasD ? amt / d : 0)) : 0;
+  return { ...base, mmol, vol, msg: "", amt, isVol, uq, hasD };
+}
+function stepsSDS(r, c) {
+  if (!c || c.msg || c.empty || !c.lines) return [];
+  const L = [], per = c.ww ? "g" : "mL", several = c.lines.length > 1;
+  const mass = !c.isVol;
+  // ligne utilisée : teneur par g (masse, w/w) ou par mL (volume, w/v) ; sinon la conversion par la masse volumique
+  const direct = (c.ww && mass) || (!c.ww && !mass);
+  c.lines.forEach((x) => L.push(hl(direct && !several, `${esc(String(x.s.comp).replace(/\s*\(.*\)$/, ""))} ${fmt(x.p.v, 1)} % ${c.ww ? "w/w" : "w/v"}${x.p.note ? ` (${esc(x.p.note)})` : ""} : ${fmt(x.p.v / 100, 3)} ${c.ww ? "g/g" : "g/mL"} × ${x.s.nn} Na × 1 000 ÷ ${fmt(x.s.mm, 3)} g/mol = <b>${f3(x.k)} mmol Na/${per}</b>`)));
+  if (several) L.push(hl(direct, `Total : ${c.lines.map((x) => f3(x.k)).join(" + ")} = <b>${f3(c.k)} mmol Na/${per}</b>${c.ww ? ` = ${f2(c.k * NA)} mg de Na par g` : ""}`));
+  // masse volumique : libellé de la FDS et conversion d'unité, s'il y a lieu
+  const dTxt = c.dv ? `${esc((DLAB[r.dlab] || "").split(" · ")[1] || "masse volumique")} ${c.dv.f !== 1 ? `${fN(c.dv.raw)} ${esc(c.dv.unit)} × ${fF(c.dv.f)} = ` : c.dv.sg ? `${fN(c.dv.raw)} → ` : ""}<b>${fmt(c.d, 3)} g/mL</b>` : "";
+  if (c.ww && !mass) L.push(hl(true, `Par mL : ${dTxt} × ${f3(c.k)} mmol/g = <b>${f3(c.k * c.d)} mmol Na/mL</b>`));
+  if (!c.ww && mass) L.push(hl(true, `Par g : ${f3(c.k)} mmol/mL ÷ ${dTxt} = <b>${f3(c.k / c.d)} mmol Na/g</b>`));
+  const q = qtyTxtUnit(r.qty, c.uq);
+  const perU = mass ? (c.ww ? c.k : c.k / c.d) : (c.ww ? c.k * c.d : c.k);
+  L.push(`Quantité ingérée : ${q}${/^(mL|g)$/i.test(c.uq.n) ? "" : ` = ${f2(c.amt)} ${mass ? "g" : "mL"}`} × ${f3(perU)} mmol Na/${mass ? "g" : "mL"} = <b>${fmt(c.mmol, 1)} mmol</b> (${fmt(c.mmol * NA)} mg de Na)`);
+  return L;
+}
+const DENS_HELP = `<p>La FDS (section 9) donne souvent la <b>masse volumique réelle</b> (aussi appelée « densité », « densité relative » ou « specific gravity ») : celle du cristal, sans l'air entre les grains (NaCl : 2,16 g/cm³).</p>
+  <p>Une cuillerée de poudre ou de granules contient beaucoup d'air. Sa <b>masse volumique apparente</b> (« en vrac », « bulk density ») est bien plus faible : sel de table 1,14 à 1,38 g/mL ; bicarbonate 0,92 à 0,96 g/mL.</p>
+  <p>Utiliser la masse volumique réelle d'un solide surestime la quantité ingérée, jusqu'à près du double. Pour un liquide, la masse volumique de la FDS convient.</p>`;
+
 const stepsHtml = (L, empty = "Le détail s'affiche quand le produit est complet.") => L.length
   ? `<ol>${L.map((x) => typeof x === "string" ? `<li>${x}</li>` : `<li class="${x.h ? "hi" : ""}">${x.t}${x.h ? ' <span class="used">utilisé pour ce calcul</span>' : ""}</li>`).join("")}</ol>`
   : `<p class="hint" style="margin:0">${empty}</p>`;
@@ -558,7 +675,8 @@ function patientMsg(kg, cat, na0) {
 // ---- produits du mode « Plusieurs substances » : chacun est de type A (substance de la table)
 // ou B (produit sur mesure, à partir de l'étiquette). t = null : type pas encore choisi.
 // Les champs des deux types restent dans l'objet : changer de type ne perd pas la saisie.
-const blankP = () => ({ t: null, sub: "", unit: "", desc: "", liq: "Solide", na: "", size: "", sunit: "", w: "", qty: "", qunit: "" });
+const blankP = () => ({ t: null, sub: "", unit: "", desc: "", liq: "Solide", na: "", size: "", sunit: "", w: "", qty: "", qunit: "",
+  basis: "w/w", ings: [{ sub: "", pct: "" }], dens: "", dlab: "", dunit: "gml" });
 let prods = [blankP()];
 const EXAMPLE_B = { t: "B", desc: "Exemple : bicarbonate de soude (fiche ci-dessus)", liq: "Solide", na: "270", size: "1/4", sunit: "c. à thé (5 mL)", w: "1", qty: "2", qunit: "c. à soupe (15 mL)", ex: true };
 const isBlankB = (r) => !r.desc && !r.na && !r.qty && !r.size;
@@ -569,13 +687,15 @@ function drawTables() {
   const fld = (i, k, lab, val, ph = "") => `<div class="field"><label for="p${i}-${k}">${lab}</label><input id="p${i}-${k}" type="text" inputmode="decimal" class="numf" data-k="${k}" value="${esc(val ?? "")}" placeholder="${esc(ph)}"></div>`;
   const sel = (i, k, lab, list, val, label) => `<div class="field"><label for="p${i}-${k}">${lab}</label><select id="p${i}-${k}" data-k="${k}">${opt(list, val, true, label)}</select></div>`;
   const PICK = { A: ["A · Substance de la table", "Sel, bicarbonate, sauce soya… : choisir dans la liste, puis quantité et unité."],
-                 B: ["B · Produit sur mesure", "Produit étiqueté : recopier la fiche nutritionnelle (sodium par portion)."] };
+                 B: ["B · Produit sur mesure", "Produit étiqueté : recopier la fiche nutritionnelle (sodium par portion)."],
+                 C: ["C · Fiche signalétique", "Produit chimique ou d'entretien : ingrédients sodés et leur % (section 3 de la FDS)."] };
+  const TSW = { A: "A · Table", B: "B · Sur mesure", C: "C · Fiche signalétique" };
   $("t-p").innerHTML = prods.map((r, i) => {
     const top = `<div class="prod-top"><span class="prod-num">Produit ${i + 1}</span>
-      ${r.t ? `<div class="tsw" role="group" aria-label="Type du produit ${i + 1}">${["A", "B"].map((t) => `<button type="button" data-pick="${t}" aria-pressed="${r.t === t}">${t === "A" ? "A · Table" : "B · Sur mesure"}</button>`).join("")}</div>` : ""}
+      ${r.t ? `<div class="tsw" role="group" aria-label="Type du produit ${i + 1}">${["A", "B", "C"].map((t) => `<button type="button" data-pick="${t}" aria-pressed="${r.t === t}">${TSW[t]}</button>`).join("")}</div>` : ""}
       <button type="button" class="ghost" data-del aria-label="Retirer le produit ${i + 1}">Retirer</button></div>`;
     if (!r.t) return `<div class="prod pending" data-i="${i}">${top}
-      <div class="choice">${["A", "B"].map((t) => `<button type="button" class="pick" data-pick="${t}"><b>${PICK[t][0]}</b><span>${PICK[t][1]}</span></button>`).join("")}</div></div>`;
+      <div class="choice">${["A", "B", "C"].map((t) => `<button type="button" class="pick" data-pick="${t}"><b>${PICK[t][0]}</b><span>${PICK[t][1]}</span></button>`).join("")}</div></div>`;
     const out = `<div class="prod-out"><span>Sodium <span class="calcnote">(calculé)</span> : <span class="calc" data-out="mmol">—</span></span><span class="prod-info" data-info></span></div>
       <div class="prod-msg" data-msg></div>
       <details class="steps" open><summary>Détail du calcul (paramètres utilisés)</summary><div data-steps></div></details>`;
@@ -585,6 +705,50 @@ function drawTables() {
         ${fld(i, "qty", "Quantité", r.qty, "ex. 1/2")}
         ${sel(i, "unit", "Unité", uMV, r.unit)}
       </div>${out}</div>`;
+    if (r.t === "C") {
+      const ings = r.ings && r.ings.length ? r.ings : (r.ings = [{ sub: "", pct: "" }]);
+      return `<div class="prod" data-i="${i}" data-t="C">${top}
+    <div class="prod-head" style="grid-template-columns:minmax(0,1fr) auto">
+      <div class="field"><label for="p${i}-desc">Nom du produit</label><input id="p${i}-desc" type="text" data-k="desc" value="${esc(r.desc ?? "")}" placeholder="ex. nettoyant, marque"></div>
+      <div class="field"><label for="p${i}-liq">État du produit</label><select id="p${i}-liq" data-k="liq">${["Solide", "Liquide"].map((t) => `<option${t === (r.liq || "Solide") ? " selected" : ""}>${t}</option>`).join("")}</select></div>
+    </div>
+    <div class="prod-zones">
+      <div class="zone sds">
+        <div class="zone-title"><span class="badge">1</span>Selon la fiche signalétique (FDS)</div>
+        <div class="field"><label for="p${i}-basis">Les % de la fiche (section 3) sont exprimés en</label>
+          <select id="p${i}-basis" data-k="basis">${[["w/w", "% w/w : poids/poids (g par 100 g) – le plus fréquent"], ["w/v", "% w/v : poids/volume (g par 100 mL)"]].map(([v, l]) => `<option value="${v}"${(r.basis || "w/w") === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+        <div class="hint" style="margin:0">Ingrédients <b>contenant du sodium</b> seulement. Plage (10-30) : borne haute retenue ; « > 98,5 » : 100 % retenu.</div>
+        ${ings.map((x, j) => `<div class="ingrow">
+          <div class="field"><label for="p${i}-ing${j}-sub">Ingrédient sodé ${j + 1}</label><select id="p${i}-ing${j}-sub" data-k="ing" data-j="${j}" data-f="sub">${opt(ING.map((s) => s.n), x.sub, true, ingLabel)}</select></div>
+          <div class="field"><label for="p${i}-ing${j}-pct">% (${r.basis === "w/v" ? "w/v" : "w/w"})</label><input id="p${i}-ing${j}-pct" type="text" inputmode="decimal" class="numf" data-k="ing" data-j="${j}" data-f="pct" value="${esc(x.pct ?? "")}" placeholder="ex. 10-30"></div>
+          <button type="button" class="ghost" data-deli="${j}" aria-label="Retirer l'ingrédient ${j + 1}"${ings.length < 2 ? " hidden" : ""}>✕</button>
+          <div class="pctnote" data-pctnote="${j}"></div>
+        </div>`).join("")}
+        <div><button type="button" data-addi>+ Ajouter un ingrédient sodé</button></div>
+        <div class="field"><span class="lbl">Masse volumique du produit (section 9 de la FDS)</span>
+          <div class="dgrid">
+            <div class="field"><label for="p${i}-dlab">Libellé dans la FDS</label><select id="p${i}-dlab" data-k="dlab"><option value=""></option>${Object.entries(DLAB).map(([v, l]) => `<option value="${v}"${r.dlab === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
+            <div class="field"><label for="p${i}-dens">Valeur</label><input id="p${i}-dens" type="text" inputmode="decimal" class="numf" data-k="dens" value="${esc(r.dens ?? "")}" placeholder="aucune par défaut"></div>
+            <div class="field"><label for="p${i}-dunit">Unité</label>${r.dlab === "sg"
+              ? `<select id="p${i}-dunit" disabled><option>sans unité (eau = 1)</option></select>`
+              : `<select id="p${i}-dunit" data-k="dunit">${Object.entries(DUNIT).map(([v, u]) => `<option value="${v}"${(r.dunit || "gml") === v ? " selected" : ""}>${esc(u[0])}</option>`).join("")}</select>`}</div>
+          </div>
+          <div class="dconv" data-dconv></div>
+          <div class="hint" style="margin:0">Nécessaire seulement pour convertir un volume en masse (ou l'inverse). Solide : masse volumique <b>en vrac</b>, pas celle du cristal.</div>
+          <div class="dref" data-dref></div>
+          <div class="dwarn" data-dwarn></div>
+          <details class="dhelp" data-dhelp><summary>Masse volumique réelle ou apparente : ne pas confondre</summary>${DENS_HELP}</details>
+        </div>
+      </div>
+      <div class="zone ing">
+        <div class="zone-title"><span class="badge">2</span>Quantité ingérée</div>
+        <div class="cols">
+          ${fld(i, "qty", "Quantité", r.qty, "ex. 2")}
+          ${sel(i, "qunit", "Unité", uMV, r.qunit)}
+        </div>
+      </div>
+    </div>${out}</div>`;
+    }
     return `<div class="prod" data-i="${i}" data-t="B">${top}
     <div class="prod-head" style="grid-template-columns:minmax(0,1fr) auto">
       <div class="field"><label for="p${i}-desc">Nom du produit</label><input id="p${i}-desc" type="text" data-k="desc" value="${esc(r.desc ?? "")}" placeholder="ex. bicarbonate de soude, marque"></div>
@@ -642,9 +806,35 @@ function multiTotals() {
     }
     box.textContent = t; box.classList.toggle("bad", badInfo);
   });
-  const mmol = mmolA + mmolB;
+  let mmolC = 0, volC = 0;
+  [...$("t-p").querySelectorAll('[data-t="C"]')].forEach((el) => {
+    const r = prods[+el.dataset.i], c = chargeSDS(r);
+    if (c.msg) bad++; else { mmolC += c.mmol; volC += c.vol; }
+    if (!c.msg && !c.empty) parts.push(c.mmol);
+    el.querySelector("[data-steps]").innerHTML = stepsHtml(stepsSDS(r, c));
+    el.querySelector("[data-msg]").textContent = c.msg;
+    el.querySelector('[data-out="mmol"]').textContent = c.msg || c.empty ? "—" : `${fmt(c.mmol, 1)} mmol (${fmt(c.mmol * NA)} mg de Na)`;
+    // notes des % (plage, « > ») sous chaque ingrédient
+    (r.ings || []).forEach((x, j) => { const n = el.querySelector(`[data-pctnote="${j}"]`); if (n) n.textContent = parsePct(x.pct).note || ""; });
+    el.querySelector("[data-info]").textContent = c.mgPerG != null && !c.empty
+      ? `Teneur : ${fmt(c.mgPerG)} mg de Na par g (à titre de comparaison : NaCl pur = 393 mg/g ; bicarbonate de sodium (NaHCO3) pur = 274 mg/g)` : "";
+    // masse volumique d'un solide au-dessus de celle du sel de table en vrac : probablement celle du cristal
+    const dv = densOf(r);
+    el.querySelector("[data-dwarn]").textContent = c.denswarn === "high"
+      ? `Attention : ${fmt(dv.g, 2)} g/mL dépasse la masse volumique apparente du sel de table (${fmt(DENS_MAX_BULK, 1)} g/mL au maximum). Ne pas confondre la masse volumique réelle (du cristal) avec la masse volumique apparente (en vrac) : les fiches signalétiques ne donnent pas toujours la masse volumique apparente, ce qui peut surestimer significativement la quantité ingérée.`
+      : c.denswarn === "label" ? `Attention : pour un solide, « density » ou « specific gravity » désigne en général la masse volumique réelle (du cristal), pas la masse volumique apparente (en vrac). Chercher « bulk density » dans la FDS, sinon utiliser un repère ci-dessous.` : "";
+    // conversion affichée et repères de masse volumique en vrac (à recopier au besoin ; rien n'est appliqué)
+    el.querySelector("[data-dconv]").textContent = dv && dv.f !== 1 ? `= ${fmt(dv.g, 3)} g/mL (${fN(dv.raw)} ${dv.unit} × ${fF(dv.f)})` : "";
+    const refs = r.liq === "Liquide" ? [] : densRefs(r);
+    el.querySelector("[data-dref]").innerHTML = refs.length ? `<b>Repères en vrac</b> (onglet Substances, non appliqués) : ${refs.map(esc).join(" ; ")}` : "";
+    $(`p${el.dataset.i}-dens`)?.classList.toggle("denswarn", !!c.denswarn);
+    const dh = el.querySelector("[data-dhelp]");
+    if (c.denswarn && !dh.classList.contains("alert")) dh.open = true;
+    dh.classList.toggle("alert", !!c.denswarn);
+  });
+  const mmol = mmolA + mmolB + mmolC;
   const msg = bad ? "Corriger les produits signalés en rouge." : (mmol <= 0 ? "Ajouter un produit et saisir la quantité ingérée." : "");
-  return { mmol, mmolA, mmolB, vol: volA + volB, msg, tox: tox.join(" ; "), parts };
+  return { mmol, mmolA, mmolB, mmolC, vol: volA + volB + volC, msg, tox: tox.join(" ; "), parts };
 }
 
 function compute() {
@@ -678,13 +868,14 @@ function compute() {
   // rappel du résultat sous les tableaux, pour ne pas devoir remonter
   const naTxt = $("r-avance").querySelector(".na")?.textContent.trim() || "—";
   const lvl = $("r-avance").dataset.level;
-  $("m-total").innerHTML = `<div class="lbl">Sodium total de tous les produits (A + B) <span class="calcnote">(calculé, utilisé pour la natrémie)</span></div>
+  $("m-total").innerHTML = `<div class="lbl">Sodium total de tous les produits (A + B + C) <span class="calcnote">(calculé, utilisé pour la natrémie)</span></div>
     <div class="big">${fmt(mt.mmol, 1)} mmol <small style="font-size:14px">(${fmt(mt.mmol * NA / 1000, 2)} g de Na)</small></div>
     ${mt.parts.length > 1 ? `<div class="hint" style="font-family:var(--f-num)">${mt.parts.map((x) => fmt(x, 1)).join(" + ")} = ${fmt(mt.mmol, 1)} mmol</div>` : ""}
     <div class="hint">Cette charge sodée entre dans la formule de la natrémie : voir le calcul dans l'encadré du résultat.</div>
     <dl class="kv" style="padding:0">
       <dt>dont A, substances de la table</dt><dd class="calc">${fmt(mt.mmolA, 1)} mmol</dd>
       <dt>dont B, produits sur mesure</dt><dd class="calc">${fmt(mt.mmolB, 1)} mmol</dd>
+      <dt>dont C, fiches signalétiques</dt><dd class="calc">${fmt(mt.mmolC, 1)} mmol</dd>
       <dt>Volume des produits liquides</dt><dd>${fmt(mt.vol)} mL</dd>
       <dt><b>Natrémie maximale attendue</b></dt><dd><b>${esc(naTxt)}</b>${lvl ? ` · <span style="color:var(--${lvl === "vert" ? "green" : lvl === "rouge" ? "red" : "orange"})">${PILL[lvl]}</span>` : ""}</dd>
     </dl>`;
@@ -747,11 +938,16 @@ function init() {
   drawTables(); drawSources();
   document.addEventListener("input", (e) => {
     const row = e.target.closest("[data-i]"), k = e.target.dataset.k;
-    if (row && k) prods[+row.dataset.i][k] = e.target.value;   // texte tel que saisi ; lu par parseQty au calcul
+    if (row && k === "ing") prods[+row.dataset.i].ings[+e.target.dataset.j][e.target.dataset.f] = e.target.value;
+    else if (row && k) prods[+row.dataset.i][k] = e.target.value;   // texte tel que saisi ; lu par parseQty au calcul
     if (e.target.id === "q") drawSources(); else compute();
   });
   document.addEventListener("change", (e) => {
-    if (e.target.closest("[data-i]")) compute();
+    const row = e.target.closest("[data-i]");
+    if (row && ["basis", "dlab", "liq"].includes(e.target.dataset.k) && prods[+row.dataset.i].t === "C") {   // libellés et unités à redessiner
+      prods[+row.dataset.i][e.target.dataset.k] = e.target.value; drawTables(); $(e.target.id)?.focus();
+    }
+    if (row) compute();
   });
   document.addEventListener("click", (e) => {
     if (e.target.id === "mbar-go") { $(currentTab() === "simple" ? "r-simple" : "r-avance").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
@@ -767,6 +963,16 @@ function init() {
       const i = +pick.closest("[data-i]").dataset.i;
       prods[i].t = pick.dataset.pick; drawTables(); compute();
       $(`p${i}-${prods[i].t === "A" ? "sub" : "desc"}`)?.focus();
+    }
+    // C : ajouter ou retirer un ingrédient sodé
+    if (e.target.matches("[data-addi]")) {
+      const i = +e.target.closest("[data-i]").dataset.i;
+      prods[i].ings.push({ sub: "", pct: "" }); drawTables(); compute();
+      $(`p${i}-ing${prods[i].ings.length - 1}-sub`)?.focus();
+    }
+    if (e.target.matches("[data-deli]")) {
+      const i = +e.target.closest("[data-i]").dataset.i;
+      prods[i].ings.splice(+e.target.dataset.deli, 1); drawTables(); compute();
     }
     if (e.target.id === "ex-fill") {
       // remplace la première fiche encore vide (type non choisi, ou B vide), sinon ajoute une fiche
